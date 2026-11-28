@@ -55,6 +55,19 @@ html,body{background:#102a30;font-family:Inter,ui-sans-serif,system-ui,-apple-sy
 #vig{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(8,20,30,.38) 100%)}
 #wash{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:soft-light;background:radial-gradient(ellipse at 50% 100%,#ff9a4d,#ff6a3d 55%,#7a3c8a)}
 .photo #vig,.photo #wash{display:block!important}
+</style><style>
+/* Portrait phones: compact HUD so panels don't overlap each other or the game (MIC-53) */
+@media (orientation:portrait) and (max-width:600px){
+ #top>.b:first-child{display:none!important}
+ #top{justify-content:flex-end!important}
+ #tag{top:calc(env(safe-area-inset-top) + 8px)!important;max-width:52vw;padding:4px 8px!important}
+ #modelStatus{display:none!important}
+ #mm{top:calc(env(safe-area-inset-top) + 58px)!important;width:72px!important;height:72px!important}
+ #menuBtn{top:calc(env(safe-area-inset-top) + 58px)!important}
+ #hud19{top:calc(env(safe-area-inset-top) + 108px)!important;width:112px!important;font-size:10px!important;padding:4px 6px!important}
+ #cam20{font-size:10px!important}
+ #toast{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 200px)!important;max-width:80vw;font-size:13px}
+}
 </style></head><body>
 <div id="load"><div class="e">🦖</div><div id="lm">Loading the prehistoric wild…</div><div id="lbar"><i></i></div></div>
 <div id="top"><div class="b">DINO WORLD  /  THE LIVING PREHISTORIC WORLD</div><div><span class="b">🥚 <span id="eggs">0</span></span><span class="b">⭐ <span id="stars">0</span></span><span class="b">🦕 <span id="dinos">0</span></span></div></div>
@@ -317,7 +330,7 @@ async function loadCinematicDinosaurModels(){
     modelMixers.push(u);modelsLoaded++;
    }catch(err){modelsFailed++;console.warn('Dino model setup failed:',u.n,err);}
   });
-  console.info('Cinematic dinosaur assets loaded:',modelsLoaded,'fallbacks:',modelsFailed);
+  console.info('Cinematic dinosaur assets loaded:',modelsLoaded,'fallbacks:',modelsFailed);window.__mdlT=time;
   const tag=$('tag');if(tag){const note=document.createElement('div');note.id='modelStatus';note.style.cssText='font-size:10px;font-weight:800;opacity:.95;margin-top:4px;letter-spacing:.04em';note.textContent=modelsLoaded+' detailed dinosaur models loaded'+(modelsFailed?' · '+modelsFailed+' setup/load issues':'');tag.appendChild(note);}
   const loadLabel=$('lm');if(loadLabel&&modelsLoaded>0)loadLabel.textContent='Dinosaur models ready · '+modelsLoaded+' detailed models';
  }catch(err){console.warn('3D model loader unavailable; procedural dinosaurs remain active.',err);const tag=$('tag');if(tag){const note=document.createElement('div');note.id='modelStatus';note.style.cssText='font-size:10px;font-weight:800;margin-top:4px;color:#ffd18b';note.textContent='Detailed models unavailable · check connection';tag.appendChild(note);}}
@@ -781,7 +794,7 @@ const sp=Math.hypot(smv.x,smv.z)*(rm>1.2?1:0);_fovK+=(65+(rm-1)*14*Math.min(1,sp
 if(sh){cam.position.x+=Math.sin(time*37)*sh;cam.position.y+=Math.cos(time*41)*sh*.8}
 if(Math.abs(cam.fov-_fovK)>.05){cam.fov=_fovK;cam.updateProjectionMatrix()}
 // adaptive quality
-const nw=performance.now(),rd=(nw-_lt18)/1000;_lt18=nw;if(rd>0&&rd<.5){_fpsE+=(rd-_fpsE)*.04;if(_fpsE>1/27)_slow+=rd;else _slow=Math.max(0,_slow-rd)}
+const nw=performance.now(),rd=(nw-_lt18)/1000;_lt18=nw;if(rd>0&&rd<.5&&time>8&&time-(window.__mdlT??-99)>4){_fpsE+=(rd-_fpsE)*.04;if(_fpsE>1/27)_slow+=rd;else _slow=Math.max(0,_slow-rd)}
 if(_slow>5&&Q!==1){_slow=0;_fpsE=1/60;setQ(Q===0?2:1);toast('⚡ Graphics lowered for smoother play')}}
 
 // ---------- v19: camera, controls, mounts, water, HUD, map, recovery ----------

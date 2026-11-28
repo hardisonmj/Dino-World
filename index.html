@@ -66,10 +66,10 @@ html,body{background:#102a30;font-family:Inter,ui-sans-serif,system-ui,-apple-sy
 <div id="oxy" style="display:none;position:fixed;z-index:5;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(-50%);background:#eafaff;border:3px solid #24334b;border-radius:14px;padding:5px 12px;font-weight:900;color:#24334b">🫧 AIR <span id="airv">30</span>s</div><div id="hint">Explore the wild · Raise companions · Discover Frostfall · Build your sanctuary</div>
 <div class="pop" id="tray"><button data-b="tree">🌳<small>1⭐</small></button><button data-b="rock">🪨<small>1⭐</small></button><button data-b="home">🏡<small>3⭐</small></button><button data-b="pond">💧<small>2⭐</small></button><button data-b="fence">🪵<small>1⭐</small></button><button data-b="flower">🌼<small>1⭐</small></button><button data-b="habitat">🏡<small>5⭐</small></button><button data-b="undo">↩️<small>undo</small></button></div>
 <div id="shade"></div><div class="pop" id="panel"><div class="e" id="pe"></div><h2 id="pt"></h2><p id="pm"></p><button id="pa"></button><button id="pc" style="background:var(--mint)">Close</button></div><div class="pop" id="toast"></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>if(!window.THREE){document.getElementById('lm').textContent='Could not load the 3D engine. Check your connection and reload.'}</script>
-<script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js"}}</script>
+<script type="module">import * as THREE from 'three';window.THREE=THREE;</script>
+<script type="module">if(!window.THREE){document.getElementById('lm').textContent='Could not load the 3D engine. Check your connection and reload.'}</script>
+<script type="module">
 (()=>{'use strict';
 const $=i=>document.getElementById(i),T=THREE,clamp=T.MathUtils.clamp;
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -208,7 +208,7 @@ const pl=makeAvatar();sc.add(pl);
 let playerMixer=null,playerActions={},playerAction='';
 async function loadCinematicPlayer(){
  try{
-  const mod=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+  const mod=await import('./vendor/three/examples/jsm/loaders/GLTFLoader.js');
   const loader=new mod.GLTFLoader();
   const asset=await loader.loadAsync('https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMan/glTF-Binary/CesiumMan.glb');
   const model=asset.scene;
@@ -285,19 +285,19 @@ g.userData={n,d,legs,knees,tails,bg,hd,by,s,baby,hx:x,hz:z,isl:isl.findIndex(i=>
 // Assets are served by vinish.dev under CC BY 4.0; see CREDITS.txt in this package.
 const modelMixers=[];
 const MODEL_ASSETS={
- Rex:{url:'https://models.vinish.dev/dinosaurs/tyrannosaurus-rex.glb',scale:.34},
- Trike:{url:'https://models.vinish.dev/dinosaurs/triceratops.glb',scale:.42},
- Stego:{url:'https://models.vinish.dev/dinosaurs/stegosaurus.glb',scale:.43},
- Brachio:{url:'https://models.vinish.dev/dinosaurs/brachiosaurus.glb',scale:.25},
- Ankylo:{url:'https://models.vinish.dev/dinosaurs/ankylosaurus.glb',scale:.48},
- Parasaur:{url:'https://models.vinish.dev/dinosaurs/parasaurolophus.glb',scale:.40},
- Raptor:{url:'https://models.vinish.dev/dinosaurs/velociraptor.glb',scale:1.05},
- Ptera:{url:'https://models.vinish.dev/dinosaurs/pteranodon.glb',scale:.68}
+ Rex:{url:'./assets/models/tyrannosaurus-rex.glb',len:10},
+ Trike:{url:'./assets/models/triceratops.glb',len:6.5},
+ Stego:{url:'./assets/models/stegosaurus.glb',len:7},
+ Brachio:{url:'./assets/models/brachiosaurus.glb',len:12},
+ Ankylo:{url:'./assets/models/ankylosaurus.glb',len:6},
+ Parasaur:{url:'./assets/models/parasaurolophus.glb',len:7},
+ Raptor:{url:'./assets/models/velociraptor.glb',len:2.6},
+ Ptera:{url:'./assets/models/pteranodon.glb',len:6}
 };
 let modelLoaderReady=false,modelsLoaded=0,modelsFailed=0;
 async function loadCinematicDinosaurModels(){
  try{
-  const mod=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+  const mod=await import('./vendor/three/examples/jsm/loaders/GLTFLoader.js');
   const loader=new mod.GLTFLoader(),cache={};modelLoaderReady=true;
   for(const [species,cfg] of Object.entries(MODEL_ASSETS)){
    try{cache[species]=await loader.loadAsync(cfg.url);}
@@ -306,10 +306,10 @@ async function loadCinematicDinosaurModels(){
   dinos.forEach(g=>{
    const u=g.userData,cfg=MODEL_ASSETS[u.n],asset=cache[u.n];if(!cfg||!asset)return;
    try{
-    const model=asset.scene.clone(true);model.rotation.y=Math.PI/2;model.scale.setScalar(cfg.scale*(u.baby?.52:1));
+    const model=asset.scene.clone(true);model.rotation.y=Math.PI/2;{const b0=new T.Box3().setFromObject(model),sz=b0.getSize(new T.Vector3()),m0=Math.max(sz.x,sz.y,sz.z)||1;model.scale.setScalar(cfg.len/m0*(u.baby?.52:1))}
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();}}});
     // THREE.Box3 and THREE.AnimationMixer are not exports of GLTFLoader.
-    const box=new T.Box3().setFromObject(model);model.position.y-=box.min.y;
+    const box=new T.Box3().setFromObject(model);model.position.y-=box.min.y;u.seatH=(box.max.y-box.min.y)*.72;u.modelLen=cfg.len*(u.baby?.52:1);
     u.bg.visible=false;u.legs?.forEach(x=>x.visible=false);u.wings?.forEach(x=>x.visible=false);
     g.scale.setScalar(1);g.add(model);u.realModel=model;u.modelMixer=new T.AnimationMixer(model);u.modelActions={};
     asset.animations.forEach(clip=>{const action=u.modelMixer.clipAction(clip);u.modelActions[clip.name.toLowerCase()]=action;});
@@ -520,7 +520,7 @@ $('habitats').onclick=()=>{
  panel('🏡','DINO HABITATS','Nearest habitat at '+Math.round(h.x)+', '+Math.round(h.z)+'\nResidents: '+names+'\n\n'+(d?'Nearby dinosaur: '+d.userData.n:'Walk closer to a dinosaur to assign it.') ,d?'ASSIGN '+d.userData.n:'CLOSE',d?()=>{if(!h.assigned)h.assigned=[];if(!h.assigned.includes(d.userData.n)){h.assigned.push(d.userData.n);d.userData.home={x:h.x,z:h.z};S.stars++;save();hud();toast(d.userData.n+' moved into its habitat! +1 ⭐')}else toast('That dinosaur already lives here!');closeP()}:closeP);
 };
 
-$('credits').onclick=()=>panel('🎨','3D MODEL CREDITS',`Dinosaur models by vinish.dev. Licensed under Creative Commons Attribution 4.0 (CC BY 4.0). Models are loaded from the creator’s asset host when online.
+$('credits').onclick=()=>panel('🎨','3D MODEL CREDITS',`Dinosaur models by vinish.dev. Licensed under Creative Commons Attribution 4.0 (CC BY 4.0). The model files ship with the game.
 
 Explorer walking model: CesiumMan by Cesium (CC BY 4.0), from the Khronos glTF Sample Assets.\n\nDetailed animated models: T. rex, Triceratops, Stegosaurus, Brachiosaurus, Ankylosaurus, Parasaurolophus, Velociraptor and Pteranodon.
 
@@ -583,7 +583,7 @@ if(jumping){p.y+=vy*dt;vy-=20*dt;if(p.y<=gy){p.y=gy;jumping=false;vy=0}}else p.y
 const bi=isl.find(i=>Math.hypot(p.x-i.x,p.z-i.z)<i.r*.95);const bn=bi?bi.n:swim?'SWIMMING':'OPEN OCEAN';if(bi&&!S.visited.includes(bi.n)){S.visited.push(bi.n);save();hud();toast('🗺️ Discovered '+bi.n+'!')}const ik=bi?isl.indexOf(bi):0;$('biome').textContent=(bi?(bi.n==='FROSTFALL ISLAND'?'❄️ ':'🌲 '):'🌊 ')+bn+(ik>0&&ik<IT.length?' · '+IT[ik].e+' '+S.items.filter(x=>x[1]==ik).length+'/5':'');
 for(let i=eggs.length-1;i>=0;i--){const g=eggs[i];g.rotation.y+=dt*.8;g.position.y=g.userData.y+Math.sin(time*2+i)*.12+.1;if(Math.hypot(g.position.x-p.x,g.position.z-p.z)<2.1&&(mounted||Math.abs(p.y-g.userData.y)<2.5)){S.found.push(g.userData.id);S.eggs++;S.stars++;sc.remove(g);eggs.splice(i,1);save();hud();toast('🥚 Egg collected! +1 ⭐');blip(600,1200,.25,'triangle',.08,3000)}}
 itemsTick();dinos.forEach(d=>updDino(d,dt));updateCinematicDinoAnimations(dt);ecosystemTick(dt);frontierEffects(dt);
-if(mounted){const m=mounted,mu=m.userData;const seatHeight=mu.realModel?Math.max(1.55,mu.by*.92):((mu.by+.6)*mu.s+mu.bg.position.y*mu.s);p.set(m.position.x,m.position.y+seatHeight,m.position.z);pl.rotation.y=m.rotation.y+Math.PI/2;jumping=false;pl.userData.legs.forEach((l,i)=>{l.rotation.x=-1.15;l.rotation.z=(i?1:-1)*.28});pl.userData.arms.forEach((a,i)=>{a.rotation.x=-.25;a.rotation.z=(i?-.18:.18)})}
+if(mounted){const m=mounted,mu=m.userData;const seatHeight=mu.realModel?(mu.seatH||Math.max(1.55,mu.by*.92)):((mu.by+.6)*mu.s+mu.bg.position.y*mu.s);p.set(m.position.x,m.position.y+seatHeight,m.position.z);pl.rotation.y=m.rotation.y+Math.PI/2;jumping=false;pl.userData.legs.forEach((l,i)=>{l.rotation.x=-1.15;l.rotation.z=(i?1:-1)*.28});pl.userData.arms.forEach((a,i)=>{a.rotation.x=-.25;a.rotation.z=(i?-.18:.18)})}
 underwaterTick(dt);const fw=new T.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
 if(view==='first'){const eye=new T.Vector3(p.x,p.y+(diving?1.2:2.1),p.z);cam.position.lerp(eye,1-Math.pow(.00002,dt));cam.lookAt(eye.x+fw.x*14,eye.y+fw.y*14-pitch*8,eye.z+fw.z*14)}
 /* third person: v19cam places the camera, followCam keeps it behind the character */
@@ -1512,8 +1512,8 @@ function v20init(){if(!S.intCam)S.intCam='auto';advanceClock();for(const d of DE
 v20init();window.__w20=1;
 
 /* ===== /v20 ===== */
-if(/[?&]qa\b/.test(location.search)){window.__qaAct={tp:(x,z)=>{pl.position.set(x,H(x,z)+.1,z)},wx:w=>{wx=w;wxT=999},sleep:()=>sleepNow(),dive:()=>toggleDive()}}
-if(/[?&]qa\b/.test(location.search))window.__qa=()=>({fog:[sc.fog.near,sc.fog.far],wx,hemi:hemi.color.getHex(),absH:absH(),hour:hour(),diving,vill:villagers.map(v=>[v.userData.name,+(v.userData.angry>time)]),t:time,yaw,heading:pl.rotation.y,cam:[cam.position.x,cam.position.z],pl:[pl.position.x,pl.position.z],mounted:!!mounted,hp:typeof playerHP!=='undefined'?playerHP:null,view});
+if(/[?&]qa\b/.test(location.search)){window.__qaAct={tp:(x,z)=>{pl.position.set(x,H(x,z)+.1,z)},near:n=>{const d=dinos.find(x=>x.userData.n===n&&!x.userData.baby);if(d){const r=(d.userData.modelLen||3)*.35+1;pl.position.set(d.position.x+r,H(d.position.x+r,d.position.z)+.1,d.position.z);d.userData.st='look';d.userData.t=5}},wx:w=>{wx=w;wxT=999},sleep:()=>sleepNow(),dive:()=>toggleDive()}}
+if(/[?&]qa\b/.test(location.search))window.__qa=()=>({fog:[sc.fog.near,sc.fog.far],wx,hemi:hemi.color.getHex(),absH:absH(),hour:hour(),diving,vill:villagers.map(v=>[v.userData.name,+(v.userData.angry>time)]),left:dinos.filter(d=>d.userData.realModel).map(d=>{let c=0;const rm=d.userData.realModel;d.traverse(o=>{if(!o.isMesh)return;let q=o,vis=true,inModel=false;while(q&&q!==d){if(q===rm)inModel=true;if(!q.visible)vis=false;q=q.parent}if(vis&&!inModel)c++});return[d.userData.n,c]}),dsz:dinos.filter(d=>d.userData.realModel).map(d=>{const b=new T.Box3().setFromObject(d.userData.realModel),z=b.getSize(new T.Vector3());return[d.userData.n,+z.x.toFixed(1),+z.y.toFixed(1),+z.z.toFixed(1),+(d.userData.seatH||0).toFixed(2)]}),t:time,yaw,heading:pl.rotation.y,cam:[cam.position.x,cam.position.z],pl:[pl.position.x,pl.position.z],mounted:!!mounted,hp:typeof playerHP!=='undefined'?playerHP:null,view});
 function renderer_render(){try{extras()}catch(e){}try{const _d=Math.min(.05,time-(renderer_render.t||time));renderer_render.t=time;v19pre(_d);v19cam(_d);v17(_d);v18(_d);v19post(_d);v20(_d)}catch(e){console.warn(e)}ren.render(sc,cam)}
 requestAnimationFrame(frame);
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});

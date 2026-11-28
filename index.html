@@ -1512,7 +1512,8 @@ function v20init(){if(!S.intCam)S.intCam='auto';advanceClock();for(const d of DE
 v20init();window.__w20=1;
 
 /* ===== /v20 ===== */
-if(/[?&]qa\b/.test(location.search))window.__qa=()=>({t:time,yaw,heading:pl.rotation.y,cam:[cam.position.x,cam.position.z],pl:[pl.position.x,pl.position.z],mounted:!!mounted,hp:typeof playerHP!=='undefined'?playerHP:null,view});
+if(/[?&]qa\b/.test(location.search)){window.__qaAct={tp:(x,z)=>{pl.position.set(x,H(x,z)+.1,z)},wx:w=>{wx=w;wxT=999},sleep:()=>sleepNow(),dive:()=>toggleDive()}}
+if(/[?&]qa\b/.test(location.search))window.__qa=()=>({fog:[sc.fog.near,sc.fog.far],wx,hemi:hemi.color.getHex(),absH:absH(),hour:hour(),diving,vill:villagers.map(v=>[v.userData.name,+(v.userData.angry>time)]),t:time,yaw,heading:pl.rotation.y,cam:[cam.position.x,cam.position.z],pl:[pl.position.x,pl.position.z],mounted:!!mounted,hp:typeof playerHP!=='undefined'?playerHP:null,view});
 function renderer_render(){try{extras()}catch(e){}try{const _d=Math.min(.05,time-(renderer_render.t||time));renderer_render.t=time;v19pre(_d);v19cam(_d);v17(_d);v18(_d);v19post(_d);v20(_d)}catch(e){console.warn(e)}ren.render(sc,cam)}
 requestAnimationFrame(frame);
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});

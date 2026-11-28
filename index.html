@@ -85,7 +85,7 @@ const closeP=()=>{$('shade').style.display=$('panel').style.display='none';panel
 const sc=new T.Scene();sc.background=new T.Color(0x8fc7e8);sc.fog=new T.Fog(0x8fc7e8,45,130);
 const cam=new T.PerspectiveCamera(65,innerWidth/innerHeight,.25,400);
 const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=true;ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.12;ren.useLegacyLights=false;document.body.insertBefore(ren.domElement,document.body.firstChild);
-const hemi=new T.HemisphereLight(0xc9e5ff,0x263b25,1.35);sc.add(hemi);
+const hemi=new T.HemisphereLight(0xc9e5ff,0x263b25,1.35);sc.add(hemi);const _hemiC=hemi.color.clone();
 const sun=new T.DirectionalLight(0xffe6c2,3.0);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.035;const sh=sun.shadow.camera;sh.left=sh.bottom=-30;sh.right=sh.top=30;sh.far=160;sun.shadow.bias=-.0005;sc.add(sun,sun.target);
 const M=(c,r=.9)=>new T.MeshStandardMaterial({color:c,roughness:r});
 const SEA=-.2,SG=new T.SphereGeometry(1,14,10),clouds=[];
@@ -610,7 +610,7 @@ $('dive').onclick=toggleDive;
 function underwaterTick(dt){
  if(diving){air-=dt;$('airv').textContent=Math.max(0,Math.ceil(air));if(air<=0){diving=false;pl.position.y=SEA+.5;$('oxy').style.display='none';toast('🫧 Out of air! You surfaced safely.')}
  sc.fog.near=2;sc.fog.far=42;sc.fog.color.set(0x164c68);sc.background.set(0x164c68);hemi.color.set(0x8ccde0);hemi.intensity=.55;
- }else if(pl.position.y>SEA-.3){sc.fog.near=45;sc.fog.far=130;}
+ }else hemi.color.copy(_hemiC);
  marine.forEach((m,i)=>{m.visible=diving||pl.position.y<SEA+.2;const u=m.userData;m.position.x=u.ox+Math.sin(time*.32+u.phase)*7;m.position.z=u.oz+Math.cos(time*.25+u.phase)*5;m.position.y=diving?-3.2+Math.sin(time*1.8+u.phase)*.65:-2.7+Math.sin(time*1.2+u.phase)*.25;m.rotation.y=Math.atan2(Math.cos(time*.25+u.phase)*5,Math.cos(time*.32+u.phase)*7);});
  if(diving){for(let i=pearls.length-1;i>=0;i--){const g=pearls[i];g.rotation.y+=dt;if(g.position.distanceTo(pl.position)<2.4){S.underwater.push(g.userData.id);S.stars+=2;sc.remove(g);pearls.splice(i,1);save();hud();toast('🫧 Pearl found! +2 ⭐');}}}
 }

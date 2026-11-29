@@ -16,7 +16,7 @@ import { createUI } from './ui.js';
 export function createRunner(DW) {
   const T = DW.T;
   let state = 'menu';            // menu | loading | countdown | playing | results
-  let entry = null, game = null, ctx = null, elapsed = 0, snap = null, hold = null, pickerFrom = 'title', cdTimers = [];
+  let entry = null, game = null, ctx = null, elapsed = 0, snap = null, prog = null, hold = null, pickerFrom = 'title', cdTimers = [];
   const mods = {};
 
   const ui = createUI({
@@ -85,6 +85,7 @@ export function createRunner(DW) {
 
     // Remember where Explore left off, then clear anything in the way.
     snap = { x: DW.pl.position.x, y: DW.pl.position.y, z: DW.pl.position.z, ry: DW.pl.rotation.y };
+    prog = DW.progSnap ? DW.progSnap() : null; // Explore progress to put back after the round (MIC-88)
     if (DW.mounted) DW.dismount();
     DW.cancelTap(); DW.closePanel(); DW.paused = false;
     window.__mgActive = 1;
@@ -138,8 +139,9 @@ export function createRunner(DW) {
     if (game && ctx) { try { game.teardown && game.teardown(ctx); } catch (e) { console.warn(e); } disposeGroup(ctx.group); }
     if (DW.mounted) DW.dismount();
     if (snap) { DW.pl.position.set(snap.x, snap.y, snap.z); DW.pl.rotation.y = snap.ry; }
+    if (prog && DW.progRestore) DW.progRestore(prog);
     DW.cancelTap();
-    game = null; ctx = null; snap = null; hold = null;
+    game = null; ctx = null; snap = null; prog = null; hold = null;
     window.__mgActive = 0;
     DW.paused = false;
     ui.showGameChrome(false); ui.showQuitAsk(false); ui.showResults(null);

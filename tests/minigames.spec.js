@@ -61,3 +61,38 @@ test('Quit asks first, pauses, and returns to the picker', async ({ page }) => {
   await expect(page.locator('#mgPicker')).toBeVisible();
   expect(await page.evaluate(() => [DW.paused, __mg.state])).toEqual([false, 'menu']);
 });
+
+// MIC-88: anything picked up during a round (stars, eggs, journal stamps, discoveries) stays out of Explore.
+test('a mini game round leaves Explore progress exactly as it was, after returning and after a reload', async ({ page }) => {
+  await openGame(page, 'hour=10');
+  await page.evaluate(() => __qa.save());
+  const p0 = await page.evaluate(() => __qa.progress());
+  const at0 = await page.evaluate(() => __qa.state());
+  await page.evaluate(() => __mg.start('totem-dash'));
+  await page.waitForFunction(() => __mg.state === 'playing', null, { timeout: 60_000 });
+
+  // Earn Explore progress mid-round: discover a room (+1 star) and run past every totem across the islands.
+  const [room] = await page.evaluate(() => __qa.rooms());
+  await page.evaluate(id => __qa.enter(id), room.id);
+  await page.waitForFunction(id => __qa.state().room === id, room.id, { timeout: 60_000 });
+  await page.waitForFunction(s => __qa.progress().stars > s, p0.stars, { timeout: 60_000 });
+  const totems = await page.evaluate(() => __mg.ctx.group.children.map(g => [g.position.x, g.position.z]));
+  for (const [x, z] of totems) {
+    await page.evaluate(([x, z]) => DW.pl.position.set(x + 1, DW.H(x, z) + 0.1, z), [x, z]);
+    await page.waitForTimeout(400);
+  }
+  await page.waitForFunction(() => __mg.state === 'results', null, { timeout: 60_000 });
+
+  await page.locator('#mgResults .mg-btn', { hasText: 'EXPLORE' }).click();
+  await page.waitForFunction(() => window.__mgActive === 0, null, { timeout: 30_000 });
+  const p1 = await page.evaluate(() => __qa.progress());
+  const at1 = await page.evaluate(() => __qa.state());
+  const strip = p => { const { hour, day, ...rest } = p; return rest; };
+  expect(strip(p1)).toEqual(strip(p0));
+  expect(Math.hypot(at1.x - at0.x, at1.z - at0.z)).toBeLessThan(0.5);
+
+  await page.evaluate(() => __qa.save());
+  await page.reload();
+  await page.waitForFunction(() => window.__qa && window.__w20, null, { timeout: 60_000 });
+  expect(strip(await page.evaluate(() => __qa.progress()))).toEqual(strip(p0));
+});

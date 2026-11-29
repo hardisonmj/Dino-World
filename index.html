@@ -578,7 +578,7 @@ function frontierEffects(dt){const nearSnow=Math.hypot(pl.position.x,pl.position
 // ---------- main loop ----------
 // MIC-61: on-foot movement tuning in one place. Walk was 8 m/s, run 14, turn 2.6 rad/s, camera chase up to 4.2 rad/s.
 const WALK={slow:3.2,normal:4.4,fast:6},MOVE={run:1.5,turn:1.6,tapTurn:5,camRate:6,camMax:2.6};
-const walkSp=()=>WALK[S.walk]||WALK.normal;
+const walkSp=()=>WALK[S.walk]||WALK.slow; // MIC-63: SLOW is the default
 let hold=0,rm=1,ranT=0;
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.04,(now-last)/1000);last=now;if(paused)return;time+=dt;atmos(dt);
@@ -892,7 +892,7 @@ tabs.querySelectorAll('button').forEach(b=>{if(b!==tb)b.addEventListener('click'
 const add=(id,lab,fn)=>{const b=document.createElement('button');b.className='b';b.id=id;b.onclick=()=>{fn();b.textContent=lab()};b.textContent=lab();g.appendChild(b)};
 const sv=()=>{S.cam.dist=camDist;S.cam.h=camH;save()};
 add('cSens',()=>'🎚️ LOOK SPEED '+S.cam.sens.toFixed(1)+'x',()=>{const a=[.6,.8,1,1.3,1.7];S.cam.sens=a[(a.indexOf(S.cam.sens)+1)%5]||1;sv()});
-add('cWalk',()=>'🚶 WALK SPEED: '+(S.walk||'normal').toUpperCase(),()=>{const o=['slow','normal','fast'];S.walk=o[(o.indexOf(S.walk||'normal')+1)%3];save();toast('🚶 Walk speed: '+S.walk)});
+add('cWalk',()=>'🚶 WALK SPEED: '+(S.walk||'slow').toUpperCase(),()=>{const o=['slow','normal','fast'];S.walk=o[(o.indexOf(S.walk||'slow')+1)%3];save();toast('🚶 Walk speed: '+S.walk)});
 add('cInv',()=>'↕️ INVERT Y: '+(S.cam.inv?'ON':'OFF'),()=>{S.cam.inv=S.cam.inv?0:1;sv()});
 add('cDist',()=>'📏 CAMERA DISTANCE '+({.8:'NEAR',1:'MID',1.3:'FAR'}[camDist]||'MID'),()=>{camDist=camDist===.8?1:camDist===1?1.3:.8;sv()});
 add('cH',()=>'📐 CAMERA HEIGHT '+({.8:'LOW',1:'MID',1.25:'HIGH'}[camH]||'MID'),()=>{camH=camH===.8?1:camH===1?1.25:.8;sv()});

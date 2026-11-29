@@ -16,4 +16,4 @@ Linear: MIC-___
 - [ ] Automated tests pass (the **QA / Game tests** check is green)
 - [ ] New behavior has a test in `tests/` (or a note here on why not)
 - [ ] Preview loads on a real phone (BrowserStack)
-- [ ] UAT Specialist sign-off posted on the Linear ticket
+- [ ] UAT Specialist sign-off (UAT: PASS) posted on the Linear ticket and this PR

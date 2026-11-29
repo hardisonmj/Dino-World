@@ -1601,7 +1601,7 @@ if(/[?&]qa\b/.test(location.search)){
   for(const k in SPOTS){const s=SPOTS[k];if(s.ndId&&!NAVN[s.ndId]){P.push('spot "'+k+'" points at missing node "'+s.ndId+'"');continue}const nd=s.ndId||nearestNode(s.x,s.z,s.f);if(nd&&!route('g.P',nd))P.push('no walking route from the plaza to "'+k+'"')}
   for(const b of A20)for(const d of b.doors)if(d.portal&&!(d.pair&&d.pair.pair===d))P.push('door "'+d.id+'" has no partner door');
   for(const b of A20)if(b.remote&&!NAVN[b.id+'.out'])P.push('room "'+b.id+'" has no front step node');
-  return{ok:!P.length,problems:P,npcs:NPCL.length,spots:Object.keys(SPOTS).length,rooms:A20.filter(b=>b.remote).map(b=>b.id)}};
+  const U=[...new Set(P)];return{ok:!U.length,problems:U,npcs:NPCL.length,spots:Object.keys(SPOTS).length,rooms:A20.filter(b=>b.remote).map(b=>b.id)}};
  window.__qa={
   state:()=>({x:+pl.position.x.toFixed(2),y:+pl.position.y.toFixed(2),z:+pl.position.z.toFixed(2),inside:INSIDE,room:INT?INT.id:null,hour:+hour().toFixed(2),walk:walkSp(),walkSetting:S.walk||null,yaw:+yaw.toFixed(3),facing:+pl.rotation.y.toFixed(3),mounted:!!mounted,paused:!!paused,stick:[mv.x,mv.z],time:+time.toFixed(2),label:(document.getElementById('int20')||{}).textContent||'',errors:errs.slice()}),
   rooms:()=>A20.filter(b=>b.remote).map(b=>({id:b.id,name:b.name,w:+(b.fr.x1-b.fr.x0).toFixed(1),d:+(b.fr.z1-b.fr.z0).toFixed(1),outside:{w:+(b.twin.fr.x1-b.twin.fr.x0).toFixed(1),d:+(b.twin.fr.z1-b.twin.fr.z0).toFixed(1)}})),
@@ -1610,7 +1610,7 @@ if(/[?&]qa\b/.test(location.search)){
   npcs:()=>NPCL.map(n=>n.def.id),
   hour:setHour,enter,leave,door,check,
   useDoor:id=>{const b=(INSIDE&&INT&&INT.id===id&&INT.remote)?INT:(A20.find(x=>x.id===id+'.ext')||A20.find(x=>x.id===id));const d=b&&(b.doors.find(x=>x.front)||b.doors[0]);if(!d)return false;_portT=0;doorUse(d);return true},
-  tp:(x,z)=>{pl.position.set(x,H(x,z)+.1,z)},
+  tp:(x,z)=>{if(x&&typeof x==='object'){z=x.z;x=x.x}pl.position.set(x,H(x,z)+.1,z)},
   look:(y,p)=>{yaw=y;if(p!==undefined)pitch=p},
   stick:(x,z)=>{if(x&&typeof x==='object'){z=x.z;x=x.x}mv.x=+x||0;mv.z=+z||0},
   closePopups:()=>{try{closeP()}catch(e){}},

@@ -1,0 +1,12 @@
+{
+  "name": "dino-world",
+  "private": true,
+  "description": "Dino World. The game is plain files (index.html, vendor/, assets/). This package.json is only for the automated tests.",
+  "scripts": {
+    "test": "playwright test",
+    "test:live": "BASE_URL=https://dino-world-cqfo.netlify.app playwright test tests/smoke.spec.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1"
+  }
+}

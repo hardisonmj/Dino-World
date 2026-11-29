@@ -1586,11 +1586,49 @@ function v20init(){if(!S.intCam)S.intCam='auto';advanceClock();for(const d of DE
  if(WS.awayMin>=1)setTimeout(()=>toast('🕰️ You were away ~'+Math.max(1,Math.round(WS.awayMin))+' real min — the world kept moving ('+hLabel(hour())+').'),3500)}
 
 v20init();window.__w20=1;
+// ===== MIC-64: QA hooks. Only active with ?qa in the URL; players never see them. =====
+// window.__qa is what the automated tests and the UAT Specialist use. ?scene=<id>&hour=<h> jumps straight to a scene.
+if(/[?&]qa\b/.test(location.search)){
+ const errs=[];addEventListener('error',e=>errs.push(String(e.message||e)));addEventListener('unhandledrejection',e=>errs.push(String(e.reason)));
+ const setHour=h=>{dayClock=((h-6+48)%24)/24*360;for(const b of A20)for(const d of b.doors)if(d.hours)d.closedByHours=!inH(h,d.hours[0],d.hours[1]);for(const n of NPCL){n.goalKey='';n.path=[];npcAbstract(n)}};
+ const room=id=>A20.find(b=>b.remote&&b.id===id);
+ const enter=id=>{const r=room(id);if(r){if(mounted)return'mounted';_portT=0;usePortal(r.doors[0].pair);return'room'}const q=NAVN[id+'.in'];if(q){pl.position.set(q.x,q.y,q.z);return'in-place'}return'unknown'};
+ const leave=()=>{if(INSIDE&&INT&&INT.remote){_portT=0;usePortal(INT.doors[0]);return true}return false};
+ const door=id=>{const b=A20.find(x=>x.id===id+'.ext')||A20.find(x=>x.id===id);const d=b&&(b.doors.find(x=>x.front)||b.doors[0]);if(!d)return false;const n=doorNormal(d,false);pl.position.set(d.cx+n[0]*1.8,d.y,d.cz+n[1]*1.8);yaw=Math.atan2(n[0],n[1]);pl.rotation.y=yaw+PI;_cpI=0;v19cam.boot=0;return true};
+ const check=()=>{const P=[],act4=['play','roam','patrol','serve'];
+  for(const n of NPCL){const d=n.def;for(const e of [...(d.sched||[]),...(d.freeSched||[])]){if(act4.includes(e[2])){for(const k of e[3].split('|'))if(!posOfKey(k))P.push(d.id+': waypoint "'+k+'" does not exist')}else if(!SPOTS[e[3]])P.push(d.id+': spot "'+e[3]+'" does not exist')}}
+  for(const k of ['plaza.a','plaza.b','plaza.c','plaza.d','plaza.well','tavern.s1','tavern.s2','tavern.s3','tavern.t1','castle.h1'])if(!SPOTS[k])P.push('event spot "'+k+'" does not exist');
+  for(const k in SPOTS){const s=SPOTS[k];if(s.ndId&&!NAVN[s.ndId]){P.push('spot "'+k+'" points at missing node "'+s.ndId+'"');continue}const nd=s.ndId||nearestNode(s.x,s.z,s.f);if(nd&&!route('g.P',nd))P.push('no walking route from the plaza to "'+k+'"')}
+  for(const b of A20)for(const d of b.doors)if(d.portal&&!(d.pair&&d.pair.pair===d))P.push('door "'+d.id+'" has no partner door');
+  for(const b of A20)if(b.remote&&!NAVN[b.id+'.out'])P.push('room "'+b.id+'" has no front step node');
+  const U=[...new Set(P)];return{ok:!U.length,problems:U,npcs:NPCL.length,spots:Object.keys(SPOTS).length,rooms:A20.filter(b=>b.remote).map(b=>b.id)}};
+ window.__qa={
+  state:()=>({x:+pl.position.x.toFixed(2),y:+pl.position.y.toFixed(2),z:+pl.position.z.toFixed(2),inside:INSIDE,room:INT?INT.id:null,hour:+hour().toFixed(2),walk:walkSp(),walkSetting:S.walk||null,yaw:+yaw.toFixed(3),facing:+pl.rotation.y.toFixed(3),mounted:!!mounted,paused:!!paused,stick:[mv.x,mv.z],time:+time.toFixed(2),label:(document.getElementById('int20')||{}).textContent||'',errors:errs.slice()}),
+  rooms:()=>A20.filter(b=>b.remote).map(b=>({id:b.id,name:b.name,w:+(b.fr.x1-b.fr.x0).toFixed(1),d:+(b.fr.z1-b.fr.z0).toFixed(1),outside:{w:+(b.twin.fr.x1-b.twin.fr.x0).toFixed(1),d:+(b.twin.fr.z1-b.twin.fr.z0).toFixed(1)}})),
+  buildings:()=>A20.filter(b=>!b.isShell).map(b=>b.id),
+  npc:id=>{const n=NPCL.find(x=>x.def.id===id);if(!n)return null;const q=n.g.position;return{id,act:n.act,x:+q.x.toFixed(2),z:+q.z.toFixed(2),inRoom:q.x>ROOMX,visible:n.g.visible,node:n.node}},
+  npcs:()=>NPCL.map(n=>n.def.id),
+  hour:setHour,enter,leave,door,check,
+  useDoor:id=>{const b=(INSIDE&&INT&&INT.id===id&&INT.remote)?INT:(A20.find(x=>x.id===id+'.ext')||A20.find(x=>x.id===id));const d=b&&(b.doors.find(x=>x.front)||b.doors[0]);if(!d)return false;_portT=0;doorUse(d);return true},
+  tp:(x,z)=>{if(x&&typeof x==='object'){z=x.z;x=x.x}pl.position.set(x,H(x,z)+.1,z)},
+  look:(y,p)=>{yaw=y;if(p!==undefined)pitch=p},
+  stick:(x,z)=>{if(x&&typeof x==='object'){z=x.z;x=x.x}mv.x=+x||0;mv.z=+z||0},
+  closePopups:()=>{try{closeP()}catch(e){}},
+  walkSetting:v=>{S.walk=v}
+ };
+ // scene links: ?qa&scene=cabin&hour=10  (scene = a room or building id, "<id>.door" for the outside, or "village")
+ const Q=new URLSearchParams(location.search),sh=Q.get('hour'),sn=Q.get('scene');
+ // Apply once the game has really started (slow devices take longer), then re-apply once if something moved the player back.
+ const goScene=()=>{__qa.closePopups();if(sh!==null)setHour(+sh);if(sn){if(sn==='village')__qa.tp(-4,12);else if(/\.door$/.test(sn))door(sn.slice(0,-5));else enter(sn)}};
+ const atScene=()=>!sn||sn==='village'||/\.door$/.test(sn)||(INSIDE&&INT&&INT.id===sn)||!room(sn);
+ if(sh||sn){const t0=performance.now();const wait=()=>{if(time<1.5&&performance.now()-t0<30000)return setTimeout(wait,200);try{goScene();setTimeout(()=>{try{if(!atScene())goScene()}catch(e){errs.push('scene: '+e)}},2500)}catch(e){errs.push('scene: '+e)}};wait()}
+}
 
 /* ===== /v20 ===== */
 if(/[?&]qa\b/.test(location.search)){const _fe=document.createElement('div');_fe.id='qafps';_fe.style.cssText='position:fixed;z-index:60;left:50%;top:calc(env(safe-area-inset-top) + 4px);transform:translateX(-50%);background:#000a;color:#fff;font:700 12px monospace;padding:2px 8px;border-radius:8px;pointer-events:none';document.body.appendChild(_fe);let _fn=0,_ft=performance.now(),_fl=[];(function _fk(){_fn++;const t=performance.now();if(t-_ft>=1000){const f=Math.round(_fn*1000/(t-_ft));_fl.push(f);if(_fl.length>30)_fl.shift();const avg=Math.round(_fl.reduce((x,y)=>x+y,0)/_fl.length);_fe.textContent='FPS '+f+' avg '+avg+' min '+Math.min(..._fl)+' Q'+['H','L','M'][Q];_fn=0;_ft=t}requestAnimationFrame(_fk)})()}
 if(/[?&]qa\b/.test(location.search)){window.__qaAct={tp:(x,z)=>{pl.position.set(x,H(x,z)+.1,z)},near:n=>{const d=dinos.find(x=>x.userData.n===n&&!x.userData.baby);if(d){const r=(d.userData.modelLen||3)*.35+1;pl.position.set(d.position.x+r,H(d.position.x+r,d.position.z)+.1,d.position.z);d.userData.st='look';d.userData.t=5}},wx:w=>{wx=w;wxT=999},sleep:()=>sleepNow(),dive:()=>toggleDive()}}
-if(/[?&]qa\b/.test(location.search))window.__qa=()=>({fog:[sc.fog.near,sc.fog.far],wx,hemi:hemi.color.getHex(),absH:absH(),hour:hour(),diving,vill:villagers.map(v=>[v.userData.name,+(v.userData.angry>time)]),left:dinos.filter(d=>d.userData.realModel).map(d=>{let c=0;const rm=d.userData.realModel;d.traverse(o=>{if(!o.isMesh)return;let q=o,vis=true,inModel=false;while(q&&q!==d){if(q===rm)inModel=true;if(!q.visible)vis=false;q=q.parent}if(vis&&!inModel)c++});return[d.userData.n,c]}),dsz:dinos.filter(d=>d.userData.realModel).map(d=>{const b=new T.Box3().setFromObject(d.userData.realModel),z=b.getSize(new T.Vector3());return[d.userData.n,+z.x.toFixed(1),+z.y.toFixed(1),+z.z.toFixed(1),+(d.userData.seatH||0).toFixed(2)]}),t:time,yaw,heading:pl.rotation.y,cam:[cam.position.x,cam.position.z],pl:[pl.position.x,pl.position.z],mounted:!!mounted,hp:typeof playerHP!=='undefined'?playerHP:null,view});
+if(/[?&]qa\b/.test(location.search))window.__qaDump=()=>({fog:[sc.fog.near,sc.fog.far],wx,hemi:hemi.color.getHex(),absH:absH(),hour:hour(),diving,vill:villagers.map(v=>[v.userData.name,+(v.userData.angry>time)]),left:dinos.filter(d=>d.userData.realModel).map(d=>{let c=0;const rm=d.userData.realModel;d.traverse(o=>{if(!o.isMesh)return;let q=o,vis=true,inModel=false;while(q&&q!==d){if(q===rm)inModel=true;if(!q.visible)vis=false;q=q.parent}if(vis&&!inModel)c++});return[d.userData.n,c]}),dsz:dinos.filter(d=>d.userData.realModel).map(d=>{const b=new T.Box3().setFromObject(d.userData.realModel),z=b.getSize(new T.Vector3());return[d.userData.n,+z.x.toFixed(1),+z.y.toFixed(1),+z.z.toFixed(1),+(d.userData.seatH||0).toFixed(2)]}),t:time,yaw,heading:pl.rotation.y,cam:[cam.position.x,cam.position.z],pl:[pl.position.x,pl.position.z],mounted:!!mounted,hp:typeof playerHP!=='undefined'?playerHP:null,view});
+if(window.__qa&&typeof window.__qa==='object')window.__qa.dump=window.__qaDump;
 function renderer_render(){try{extras()}catch(e){}try{const _d=Math.min(.05,time-(renderer_render.t||time));renderer_render.t=time;v19pre(_d);v19cam(_d);v17(_d);v18(_d);v19post(_d);v20(_d)}catch(e){console.warn(e)}ren.render(sc,cam)}
 requestAnimationFrame(frame);
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});

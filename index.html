@@ -530,8 +530,26 @@ $('habitats').onclick=()=>{
  const d=nearest(18,x=>!x.userData.baby&&!x.userData.d.fly);
  const assigned=h.assigned||[];
  const names=assigned.join(', ')||'No dinosaurs assigned yet';
- panel('🏡','DINO HABITATS','Nearest habitat at '+Math.round(h.x)+', '+Math.round(h.z)+'\nResidents: '+names+'\n\n'+(d?'Nearby dinosaur: '+d.userData.n:'Walk closer to a dinosaur to assign it.') ,d?'ASSIGN '+d.userData.n:'CLOSE',d?()=>{if(!h.assigned)h.assigned=[];if(!h.assigned.includes(d.userData.n)){h.assigned.push(d.userData.n);d.userData.home={x:h.x,z:h.z};S.stars++;save();hud();toast(d.userData.n+' moved into its habitat! +1 ⭐')}else toast('That dinosaur already lives here!');closeP()}:closeP);
+ panel('🏡','DINO HABITATS','Nearest habitat at '+Math.round(h.x)+', '+Math.round(h.z)+'\nResidents: '+names+'\n\n'+nestInfo(h)+'\n\n'+(d?'Nearby dinosaur: '+d.userData.n:'Walk closer to a dinosaur to assign it.') ,d?'ASSIGN '+d.userData.n:'CLOSE',d?()=>{if(!h.assigned)h.assigned=[];if(!h.assigned.includes(d.userData.n)){h.assigned.push(d.userData.n);d.userData.home={x:h.x,z:h.z};S.stars++;save();hud();toast(d.userData.n+' moved into its habitat! +1 ⭐')}else toast('That dinosaur already lives here!');closeP()}:closeP);
 };
+
+// ---------- Nesting: cozy habitats fill a comfort meter, then a resident lays an egg ----------
+S.nestEggs=S.nestEggs||[];
+function nestEggMesh(id,x,z){const y=H(x,z),g=new T.Group(),e=new T.Mesh(SG,EM);e.scale.set(.4,.55,.4);e.position.y=.7;g.add(e);const st=new T.Mesh(new T.TorusGeometry(.3,.06,6,14),M(0x8fbf6a));st.rotation.x=Math.PI/2;st.position.y=.7;g.add(st);g.position.set(x,y,z);g.userData={id,y};sc.add(g);eggs.push(g)}
+S.nestEggs=S.nestEggs.filter(n=>!S.found.includes(n.id));S.nestEggs.forEach(n=>nestEggMesh(n.id,n.x,n.z));
+// Residents remember their habitat after a reload (home was only set at assign time before)
+S.habitats.forEach(h=>(h.assigned||[]).forEach(n=>{const d=dinos.find(x=>x.userData.n===n&&!x.userData.baby&&!x.userData.home);if(d)d.userData.home={x:h.x,z:h.z}}));
+const nearBuilt=(h,k)=>S.built.some(b=>b.kind===k&&Math.hypot(b.x-h.x,b.z-h.z)<10);
+const nestRes=h=>(h.assigned||[]).map(n=>dinos.find(d=>d.userData.n===n&&!d.userData.baby)).filter(d=>d&&Math.hypot(d.position.x-h.x,d.position.z-h.z)<6);
+const nestWaiting=h=>S.nestEggs.some(n=>n.h===h.x.toFixed(1)+','+h.z.toFixed(1)&&!S.found.includes(n.id));
+function nestInfo(h){const c=Math.floor(h.comfort||0),bar='🟩'.repeat(Math.round(c/20))+'⬜'.repeat(5-Math.round(c/20));
+return '🪺 Comfort '+bar+' '+c+'%'+(nestWaiting(h)?'\nAn egg is waiting in the nest! Go pick it up.':'')+'\n'+(nearBuilt(h,'pond')?'✅':'➕')+' 🌊 pond nearby (faster)\n'+(nearBuilt(h,'flower')?'✅':'➕')+' 🌸 flowers nearby (faster)\n'+((h.assigned||[]).length?'Residents feel cozy while they are home.':'Assign a dinosaur so it can nest here.')}
+let _nT=0;function nestTick(dt){_nT+=dt;if(_nT<1)return;const step=_nT;_nT=0;if(paused)return;
+for(const h of S.habitats){if(nestWaiting(h))continue;const r=nestRes(h);if(!r.length)continue;const before=h.comfort||0;
+h.comfort=Math.min(100,before+step*.5*(nearBuilt(h,'pond')?1.5:1)*(nearBuilt(h,'flower')?1.5:1));
+if(before<50&&h.comfort>=50)toast('🪺 '+r[0].userData.n+' is getting cozy in its habitat!');
+if(h.comfort>=100){h.comfort=0;h.nests=(h.nests||0)+1;const id='nest'+Date.now().toString(36),a=Math.random()*6.28,x=h.x+Math.cos(a)*1.2,z=h.z+Math.sin(a)*1.2;S.nestEggs.push({id,x,z,h:h.x.toFixed(1)+','+h.z.toFixed(1)});nestEggMesh(id,x,z);toast('🥚 '+r[0].userData.n+' laid an egg in your habitat!');try{confetti(10)}catch(e){}save()}
+else if(Math.floor(before/25)!==Math.floor(h.comfort/25))save()}}
 
 $('credits').onclick=()=>panel('🎨','3D MODEL CREDITS',`Dinosaur models by vinish.dev. Licensed under Creative Commons Attribution 4.0 (CC BY 4.0). The model files ship with the game.
 
@@ -1499,7 +1517,7 @@ dinos.forEach((d,i)=>{const u=d.userData;if(u.baby||u.d.fly||d===mounted||u.fall
  // herbivores flee a nearby predator
  if(!u.d.carn&&u.st!=='sleep'){for(const o of dinos){const w=o.userData;if(!w.d.carn||w.baby||w.d.fly||w.fall>time)continue;const k=o.position.distanceTo(d.position);if(k<13&&Math.random()<.5){const fx=d.position.x-o.position.x,fz=d.position.z-o.position.z,fl=Math.hypot(fx,fz)||1,nx=d.position.x+fx/fl*9,nz=d.position.z+fz/fl*9;if(H(nx,nz)>.6){u.tgt={x:nx,z:nz};u.st='go';u.after='idle';u.t=3}break}}}})}
 // ---------- main per-frame hook ----------
-let _clkT=0;function v20(dt){if(!dt||dt>.2)return;try{streamTick(dt);insideTick(dt);doorsTick(dt);npcsTick(dt);lightsTick(dt);smokeTick(dt);eventsTick(dt);_socT-=dt;if(_socT<=0){_socT=1.2;socialTick()}dinoTick(dt);ambientTick(dt)}catch(e){if(!v20.err){v20.err=1;console.warn('v20',e)}}
+let _clkT=0;function v20(dt){if(!dt||dt>.2)return;try{streamTick(dt);insideTick(dt);doorsTick(dt);npcsTick(dt);lightsTick(dt);smokeTick(dt);eventsTick(dt);_socT-=dt;if(_socT<=0){_socT=1.2;socialTick()}dinoTick(dt);ambientTick(dt);nestTick(dt)}catch(e){if(!v20.err){v20.err=1;console.warn('v20',e)}}
 try{ambSmooth(dt);lightsSmooth(dt);followCam(dt);tapMarkTick(dt)}catch(e){}
 v20cam(dt);_uiT-=dt;if(_uiT<=0){_uiT=.15;uiTick()}_saveT-=dt;if(_saveT<=0){_saveT=20;if(_dirty||true)persist20()}}
 function uiTick(){const b=$('int20'),it=DLG&&DLG.style.display==='block'?null:findInteract();if(DLG&&DLG.style.display==='block'){const id=DLG.dataset.n,n=NPCL.find(x=>x.def.id===id);if(!n||Math.hypot(n.g.position.x-pl.position.x,n.g.position.z-pl.position.z)>6)closeDlg()}

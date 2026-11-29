@@ -1089,16 +1089,18 @@ function buildRoom(def){const k=def.room.k||1.6,sp=def.stairs||[];
  // inside: everything scaled by k on a flat pad out east
  const fp=def.fp||[-def.w/2,-def.d/2,def.w/2,def.d/2],ext={};
  for(const f in def.ext||{}){const e=def.ext[f],o={};for(const w in e)o[w]=scaleOps(e[w],k);ext[f]=o}
- const nodes={};for(const n in def.nodes||{}){if(n==='out')continue;const q=def.nodes[n];nodes[n]=[q[0]*k,q[1]*k,q[2]||0]}
+ const nodes={};if(def.room.nodes)Object.assign(nodes,def.room.nodes);else for(const n in def.nodes||{}){if(n==='out')continue;const q=def.nodes[n];nodes[n]=[q[0]*k,q[1]*k,q[2]||0]}
  const spots={};for(const t in def.spots||{}){const q=def.spots[t];spots[t]=Object.assign({},q,{x:q.x*k,z:q.z*k})}
  const id=Object.assign({},def,{x:ROOMX+60+_roomN*70,z:0,h:ROOMY-.1,w:def.w*k,d:def.d*k,fp:fp.map(v=>v*k),inr:def.inr?def.inr.map(v=>v*k):undefined,
   pad:undefined,chim:undefined,roof:'none',noPlinth:1,props:[],extra:undefined,ext,nodes,spots:def.spots?spots:undefined,
   int:(def.int||[]).map(w=>[w[0],w[1],w[2]*k,w[3]*k,w[4]*k,scaleOps(w[5],k),w[6]]),
   stairs:sp.map(s=>Object.assign({},s,{x:s.x*k,z:s.z*k})),
-  furn:(def.furn||[]).map(it=>[it[0],it[1]*k,it[2]*k,it[3],it[4],it[5]]).concat(def.room.add||[])});
+  furn:(def.room.furn||(def.furn||[]).map(it=>[it[0],it[1]*k,it[2]*k,it[3],it[4],it[5]])).concat(def.room.add||[])});
  _roomN++;const room=buildB(id);room.remote=true;room.twin=shell;shell.twin=room;
  // the 'out' nav node stays at the real front step in the village, so NPCs walk up to the shell and step through
  const q=(def.nodes||{}).out;if(q)room.nodes.out={x:shell.X(q[0]),z:shell.Z(q[1]),f:0,y:shell.fy(0)};
+ // outdoor props (fish rack, etc.) are built with the shell; file their NPC spots under the building's own id
+ for(const t in shell.spots){room.spots[t]=Object.assign(shell.spots[t],{b:room})}shell.spots={};
  // pair outside doors with their inside twins (perimeter doors are built first, in the same order)
  const nd=Math.min(shell.doors.length,room.doors.length);
  for(let i=0;i<nd;i++){const a=shell.doors[i],b=room.doors[i];a.portal='in';b.portal='out';a.pair=b;b.pair=a;b.lock=undefined;b.hours=undefined}
@@ -1154,6 +1156,13 @@ const DEFS=[
  nodes:{out:[.8,4.65,0],in:[.8,2.4,0],w1:[-.9,2.0,0],main:[-.5,-.9,0],dnW:[1.5,-2.9,-1],bh:[1.4,.4,-1],bB:[-1.5,1.6,-1]},
  edges:[['out','in'],['in','w1'],['w1','main'],['dnH','in'],['dnL','dnW'],['dnW','bh'],['bh','bB']]},
 {id:'cabin',name:"Hazel's Cabin",style:'wood',x:-23.4,z:-5.8,h:1.0,w:5.5,d:4.5,pad:[-3.8,-3.4,5.6,4.2],floors:1,roof:'gable',chim:[1.9,-1.7],hours:[5,22],
+ room:{k:1.8,nodes:{in:[0,2.7,0],hub:[-.4,.3,0],hubN:[.3,-1.4,0]},furn:[
+  ['bed',-3.6,-2.6,PI/2,0,{sp:'sleep',tag:'bed',nd:'hubN'}],['shelf',-1.4,-3.75,0,0,{id:'hzlog',title:"Hazel's fishing log",text:'Mon: three trout. Tue: one boot. Wed: the big one got away AGAIN. Thu: rain. Fished anyway.'}],
+  ['stove',3.6,-3.2,0,0,{sp:'stand',tag:'stove',nd:'hubN'}],['barrel',4.5,-1.9,0,0],
+  ['table',2.8,.7,0,0],['chair',2.4,1.5,PI,0,{sp:'sit',tag:'eat',nd:'in'}],['chair',3.2,1.5,PI,0,{sp:'sit',tag:'eat2',nd:'in'}],
+  ['chest',-4.45,1.4,PI/2,0,{id:'cabin',loot:{stars:2,egg:1,note:"Hazel's stash: spare rope, two dried fish, and an egg wrapped in cloth.",title:"Hazel's note",nid:'hazel1'}}],
+  ['barrel',-3.8,3.3,0,0],['crate',-4.4,2.6,0,0],['sack',-3.0,3.5,0,0],['rug',-.4,.2,0,0],['rug',-3.2,-.6,0,0],
+  ['torch',-4.7,-.6,0,0],['torch',4.7,.4,0,0],['torch',1.4,-3.7,0,0]]},
  ext:{0:{s:[DOOR(0,1.2,{front:1,hours:[5,22]}),WIN(-1.8,.9),WIN(1.8,.9)],n:[WIN(0,1.0)],w:[WIN(.3,1.0)],e:[WIN(.6,1.0)]}},
  furn:[['bed',-1.5,-1.5,PI/2,0,{sp:'sleep',tag:'bed',nd:'hubN'}],['stove',1.9,-1.7,0,0,{sp:'stand',tag:'stove',nd:'hubN'}],['table',1.5,.4,0,0],['chair',1.1,1.2,PI,0,{sp:'sit',tag:'eat',nd:'in'}],['chair',1.9,1.2,PI,0,{sp:'sit',tag:'eat2',nd:'in'}],
   ['chest',-2.35,.9,PI/2,0,{id:'cabin',loot:{stars:2,egg:1,note:"Hazel's stash: spare rope, two dried fish, and an egg wrapped in cloth.",title:"Hazel's note",nid:'hazel1'}}],['barrel',-1.2,1.7,0,0],['rug',-.3,.1,0,0],['torch',-2.4,-.3,0,0]],

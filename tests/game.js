@@ -11,6 +11,9 @@ async function openGame(page, query = '') {
     throw new Error('The game did not finish loading. Page errors: ' + (errors.join(' | ') || 'none') + '\n' + e.message);
   }
   await page.evaluate(() => __qa.closePopups());
+  // with hour= or scene= in the link, wait until the game has applied it
+  const h = /(?:^|&)hour=(\d+)/.exec(query);
+  if (h) await page.waitForFunction(x => Math.abs(__qa.state().hour - x) < 1, +h[1], { timeout: 90_000, polling: 250 });
   return errors;
 }
 const qa = (page, fn, arg) => page.evaluate(([f, a]) => __qa[f](a), [fn, arg]);

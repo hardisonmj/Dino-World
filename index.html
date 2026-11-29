@@ -1609,7 +1609,7 @@ if(/[?&]qa\b/.test(location.search)){
   npc:id=>{const n=NPCL.find(x=>x.def.id===id);if(!n)return null;const q=n.g.position;return{id,act:n.act,x:+q.x.toFixed(2),z:+q.z.toFixed(2),inRoom:q.x>ROOMX,visible:n.g.visible,node:n.node}},
   npcs:()=>NPCL.map(n=>n.def.id),
   hour:setHour,enter,leave,door,check,
-  useDoor:id=>{const b=A20.find(x=>x.id===id+'.ext')||A20.find(x=>x.id===id);const d=b&&(b.doors.find(x=>x.front)||b.doors[0]);if(!d)return false;_portT=0;doorUse(d);return true},
+  useDoor:id=>{const b=(INSIDE&&INT&&INT.id===id&&INT.remote)?INT:(A20.find(x=>x.id===id+'.ext')||A20.find(x=>x.id===id));const d=b&&(b.doors.find(x=>x.front)||b.doors[0]);if(!d)return false;_portT=0;doorUse(d);return true},
   tp:(x,z)=>{pl.position.set(x,H(x,z)+.1,z)},
   look:(y,p)=>{yaw=y;if(p!==undefined)pitch=p},
   stick:(x,z)=>{if(x&&typeof x==='object'){z=x.z;x=x.x}mv.x=+x||0;mv.z=+z||0},
@@ -1618,7 +1618,10 @@ if(/[?&]qa\b/.test(location.search)){
  };
  // scene links: ?qa&scene=cabin&hour=10  (scene = a room or building id, "<id>.door" for the outside, or "village")
  const Q=new URLSearchParams(location.search),sh=Q.get('hour'),sn=Q.get('scene');
- if(sh||sn)setTimeout(()=>{try{__qa.closePopups();if(sh!==null)setHour(+sh);if(sn){if(sn==='village')__qa.tp(-4,12);else if(/\.door$/.test(sn))door(sn.slice(0,-5));else enter(sn)}}catch(e){errs.push('scene: '+e)}},1200);
+ // Apply once the game has really started (slow devices take longer), then re-apply once if something moved the player back.
+ const goScene=()=>{__qa.closePopups();if(sh!==null)setHour(+sh);if(sn){if(sn==='village')__qa.tp(-4,12);else if(/\.door$/.test(sn))door(sn.slice(0,-5));else enter(sn)}};
+ const atScene=()=>!sn||sn==='village'||/\.door$/.test(sn)||(INSIDE&&INT&&INT.id===sn)||!room(sn);
+ if(sh||sn){const t0=performance.now();const wait=()=>{if(time<1.5&&performance.now()-t0<30000)return setTimeout(wait,200);try{goScene();setTimeout(()=>{try{if(!atScene())goScene()}catch(e){errs.push('scene: '+e)}},2500)}catch(e){errs.push('scene: '+e)}};wait()}
 }
 
 /* ===== /v20 ===== */

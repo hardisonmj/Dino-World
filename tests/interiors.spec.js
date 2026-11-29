@@ -34,11 +34,20 @@ test('walking into the front door takes you inside', async ({ page }) => {
 });
 
 test('a closed building will not let you in', async ({ page }) => {
-  await openGame(page, 'hour=23');
+  await openGame(page);
+  await waitGame(page, 2);
+  await qa(page, 'hour', 23);
   await qa(page, 'door', 'shop');
   await qa(page, 'useDoor', 'shop');
   await waitGame(page, 1);
   const s = await state(page);
   expect(s.inside).toBe(false);
   expect(s.label).toMatch(/Closed/);
+});
+
+test('scene links land inside the room', async ({ page }) => {
+  await openGame(page, 'scene=shop&hour=10');
+  await page.waitForFunction(() => __qa.state().room === 'shop', null, { timeout: 90_000, polling: 250 });
+  await waitGame(page, 3); // stays there after the re-check
+  expect((await state(page)).room).toBe('shop');
 });

@@ -57,7 +57,7 @@ export function createRunner(DW) {
         const r = c.rig().position, f = new T.Vector3(); DW.cam.getWorldDirection(f);
         const cf = Math.atan2(f.x, f.z), tg = Math.atan2(x - r.x, z - r.z);
         let d = cf - tg; d = ((d + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-        return `<span class="mg-arrow" style="transform:rotate(${(d * 180 / Math.PI).toFixed(0)}deg)">⬆</span>`;
+        return `<span class="mg-arrow" style="transform:rotate(${(d * 180 / Math.PI).toFixed(0)}deg)">▲</span>`;
       },
     };
     return c;

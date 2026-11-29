@@ -1,0 +1,35 @@
+# Dino World: notes for anyone working in this repo (Claude, Codex, humans)
+
+Browser 3D dinosaur game, Three.js, plain JavaScript, no build step. `index.html` is the game; `vendor/` holds Three.js; `assets/models/` holds the dinosaurs. Merges to `main` deploy to Netlify automatically (https://dino-world-cqfo.netlify.app). Work is tracked in Linear (project "Dino World"). Michael owns the game and approves every merge.
+
+## Workflow
+- One Linear ticket → one branch → one PR. Branch names come from the Linear ticket.
+- Ask Michael first before: changing the stack or adding dependencies, removing a major feature, irreversible architecture changes, paid services, changing the vision or tone, adding ads.
+
+## Definition of done (QA + UAT, MIC-64)
+A change is ready for Michael to merge only when all of these are true:
+1. **Tests:** the **QA / Game tests** GitHub check is green. New behavior comes with a test in `tests/`.
+2. **Real phone:** the PR preview loads on a real iPhone via BrowserStack, with screenshots of the changed scenes.
+3. **UAT sign-off:** the UAT Specialist (`.claude/agents/uat-specialist.md`) tested the acceptance criteria independently and posted **UAT: PASS** on the Linear ticket and the PR.
+4. **Michael** gets the confirmation and merges.
+5. **After merge:** the **Live site smoke test** check on `main` is green.
+
+## Running the tests
+```
+npm ci
+npx playwright install chromium       # once
+npm test                               # full suite against a local server
+npm run test:live                      # smoke test against the live site
+BASE_URL=https://deploy-preview-NN--dino-world-cqfo.netlify.app npx playwright test   # a PR preview
+```
+Tests live in `tests/`. `tests/game.js` has the helpers. Wait on game time (`waitGame`), not real time: CI's software GPU runs the game slowly.
+
+## QA hooks and scene links
+With `?qa` in the URL the game exposes `window.__qa` (state, teleport, set the hour, enter/leave rooms, stick input, world integrity `check()`). Scene links jump straight to a place: `?qa&scene=cabin&hour=10`, `?qa&scene=shop.door&hour=23`, `?qa&scene=village`. Players never see any of this without `?qa`.
+
+Save/load hooks (MIC-83): `__qa.save()` saves now and returns the player snapshot, `__qa.saved()` reads the stored save, `__qa.restored()` says whether the last load put you back where you saved, `__qa.progress()` summarizes stars/eggs/items/quests/time, plus `dive()`, `diving()` and `ride()`.
+
+## Architecture notes
+- Buildings with `room:{...}` in their definition are "bigger on the inside": an empty shell in the village plus a larger room built east of the map (x > 900). Doors are portals for the player and NPCs. See `buildRoom`.
+- On-foot movement tuning lives in `WALK` / `MOVE` near the main loop.
+- Saves: `persist20()` writes `S` to localStorage (with a backup and checksum). The player's spot lives in `S.w20.pl` (`playerSnap()` / `restorePlayer()`). Riding, diving or swimming are restored as a safe on-foot spot on land. Nothing is saved while `window.__mgActive` is set (mini games).

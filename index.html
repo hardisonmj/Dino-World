@@ -73,7 +73,7 @@ html,body{background:#102a30;font-family:Inter,ui-sans-serif,system-ui,-apple-sy
 <div id="top"><div class="b">DINO WORLD  /  THE LIVING PREHISTORIC WORLD</div><div><span class="b">🥚 <span id="eggs">0</span></span><span class="b">⭐ <span id="stars">0</span></span><span class="b">🦕 <span id="dinos">0</span></span></div></div>
 <div id="tag"><span id="biome">🌲 EMERALD FOREST</span> · <span id="pct">0%</span><div id="bar"><i id="barI"></i></div></div>
 <button class="b" id="menuBtn">☰ MENU</button>
-<div id="vig"></div><div id="wash"></div><div id="menu"><button class="b" id="hatch">🐣 HATCH EGG</button><button class="b" id="build">🏗️ BUILD</button><button class="b" id="view">👁️ FIRST PERSON</button><button class="b" id="buddy">🦕 DINO DEX</button><button class="b" id="quests">📜 QUEST JOURNAL</button><button class="b" id="habitats">🏡 HABITATS</button><button class="b" id="call">🦖 DINO CALL</button><button class="b" id="wx">🌦️ WEATHER</button><button class="b" id="snd">🔊 SOUND</button><button class="b" id="photo">📸 PHOTO MODE</button><button class="b" id="qual">⚙️ QUALITY: HIGH</button><button class="b" id="customize">🧢 EXPLORER STYLE</button><button class="b" id="companion">🐣 COMPANION</button><button class="b" id="frontier">🧭 SNOW ISLAND</button><button class="b" id="enterCave">🔦 ENTER CRYSTAL CAVE</button><button class="b" id="credits">🎨 MODEL CREDITS</button><button class="b" id="newg">🔄 NEW GAME</button></div>
+<div id="vig"></div><div id="wash"></div><div id="menu"><button class="b" id="hatch">🐣 HATCH EGG</button><button class="b" id="build">🏗️ BUILD</button><button class="b" id="view">👁️ FIRST PERSON</button><button class="b" id="buddy">📖 DINO DEX &amp; JOURNAL</button><button class="b" id="quests">📜 QUEST JOURNAL</button><button class="b" id="habitats">🏡 HABITATS</button><button class="b" id="call">🦖 DINO CALL</button><button class="b" id="wx">🌦️ WEATHER</button><button class="b" id="snd">🔊 SOUND</button><button class="b" id="photo">📸 PHOTO MODE</button><button class="b" id="qual">⚙️ QUALITY: HIGH</button><button class="b" id="customize">🧢 EXPLORER STYLE</button><button class="b" id="companion">🐣 COMPANION</button><button class="b" id="frontier">🧭 SNOW ISLAND</button><button class="b" id="enterCave">🔦 ENTER CRYSTAL CAVE</button><button class="b" id="credits">🎨 MODEL CREDITS</button><button class="b" id="newg">🔄 NEW GAME</button></div>
 <canvas id="mm" width="96" height="96"></canvas><button class="b" id="photoX">✕ EXIT PHOTO</button><div id="joy"><div id="stick"></div></div>
 <div id="acts"><button class="b" id="jump">⬆️ JUMP</button><button class="b" id="pet" style="background:#ffd18b">🤝 PET</button><button class="b" id="punch" style="background:#ff9d8b">👊 PUNCH</button><button class="b" id="sword" style="background:#e7d5ff">⚔️ SWORD</button><button class="b" id="ride" style="background:#b5c99b">🦖 RIDE</button><button class="b" id="feed" style="background:#b5c99b">🥬 FEED</button><button class="b" id="dive" style="background:#8bd7e8">🤿 DIVE</button></div>
 <div id="oxy" style="display:none;position:fixed;z-index:5;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(-50%);background:#eafaff;border:3px solid #24334b;border-radius:14px;padding:5px 12px;font-weight:900;color:#24334b">🫧 AIR <span id="airv">30</span>s</div><div id="hint">Explore the wild · Raise companions · Discover Frostfall · Build your sanctuary</div>
@@ -436,7 +436,7 @@ if(u.n==='Brachio'&&u.st==='graze')u.hd.rotation.z+=(Math.sin(time*.7)*.06)*dt;
 // ---------- input ----------
 let lookId=null,lx=0,ly=0,down=null,lookT=0;const PT=new Map();let pinchD=0;const cv=ren.domElement;
 cv.addEventListener('pointerdown',e=>{audio();down={x:e.clientX,y:e.clientY,t:performance.now()};PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PT.size===2){const a=[...PT.values()];pinchD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);down=null}if(e.clientX>innerWidth*.35&&lookId===null){lookId=e.pointerId;lx=e.clientX;ly=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
-cv.addEventListener('pointermove',e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PT.size>=2){const a=[...PT.values()],dd=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinchD>8&&dd>8){camDist=clamp(camDist*pinchD/dd,.6,1.8);S.cam.dist=camDist}pinchD=dd;return}if(e.pointerId===lookId){lookT=time;yaw+=(e.clientX-lx)*.006*S.cam.sens;pitch=clamp(pitch+(e.clientY-ly)*.003*S.cam.sens*(S.cam.inv?-1:1),-1,.9);lx=e.clientX;ly=e.clientY}});
+cv.addEventListener('pointermove',e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PT.size>=2){const a=[...PT.values()],dd=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinchD>8&&dd>8){camDist=clamp(camDist*pinchD/dd,.6,1.8);S.cam.dist=camDist}pinchD=dd;return}if(e.pointerId===lookId){lookT=time;yaw-=(e.clientX-lx)*.006*S.cam.sens;pitch=clamp(pitch+(e.clientY-ly)*.003*S.cam.sens*(S.cam.inv?-1:1),-1,.9);lx=e.clientX;ly=e.clientY}});
 const up=e=>{PT.delete(e.pointerId);if(PT.size<2){if(pinchD>0)save();pinchD=0}if(e.pointerId===lookId)lookId=null;if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<9&&performance.now()-down.t<350&&e.type==='pointerup')tap(e);down=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.code==='Space'){e.preventDefault();jump()}if(e.key.toLowerCase()==='e'){if(!doInteract()){const d=nearest(7);if(d)petDino(d)}}if(e.key.toLowerCase()==='f')doPunch();if(e.key.toLowerCase()==='g')doSword();if(e.key.toLowerCase()==='r')mount();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 const joy=$('joy'),stick=$('stick');let jp=null;
@@ -474,6 +474,16 @@ function dismount(){if(!mounted)return;const m=mounted,mu=m.userData;mounted=nul
 function mount(){if(mounted){dismount();return}const d=nearest(5,x=>!x.userData.baby&&!(x.userData.fall>time)&&(!x.userData.d.fly||x.userData.st==='perch'));if(!d){toast('Stand next to a dino to hop on!');return}mounted=d;d.userData.st='ridden';$('ride').textContent='⬇️ HOP OFF';call(d.userData.n,.5);toast('🤠 Riding '+d.userData.n+'! Jump to hop off.')}
 $('punch').addEventListener('pointerdown',e=>{e.preventDefault();audio();doPunch()});$('sword').addEventListener('pointerdown',e=>{e.preventDefault();audio();doSword()});$('ride').addEventListener('pointerdown',e=>{e.preventDefault();audio();mount()});
 $('photo').onclick=()=>{document.body.classList.add('photo');$('menu').style.display='none';$('menuBtn').textContent='☰ MENU'};$('photoX').onclick=()=>document.body.classList.remove('photo');
+// ---------- Dino Journal: watch dinos to earn behavior stamps ----------
+S.journal=S.journal||{};S.journalDone=S.journalDone||[];
+const J_ICON={graze:'🌿',sleep:'💤',look:'👀',roar:'📢',fly:'🪽',perch:'🪨'},J_NAME={graze:'Grazing',sleep:'Sleeping',look:'Watching you',roar:'Roaring',fly:'Flying',perch:'Perching'};
+const jList=n=>{const d=SP[n];return d.fly?['fly','perch']:d.carn?['roar','sleep','look']:['graze','sleep','look']};
+const jStamps=n=>jList(n).map(b=>(S.journal[n]||[]).includes(b)?J_ICON[b]:'▫️').join('');
+const jLegend=()=>'Stamps: 🌿 graze · 💤 sleep · 👀 watches you · 📢 roar · 🪽 fly · 🪨 perch';
+let _jT=0;function journalTick(dt){_jT+=dt;if(_jT<.5)return;const step=_jT;_jT=0;if(paused)return;const pp=pl.position;
+for(const d of dinos){const u=d.userData;if(u.baby||d===mounted)continue;const n=u.n,list=jList(n);if(!list.includes(u.st)||d.position.distanceTo(pp)>16){u._jw=null;continue}
+const have=S.journal[n]||(S.journal[n]=[]);if(have.includes(u.st))continue;if(!u._jw||u._jw.b!==u.st)u._jw={b:u.st,t:0};u._jw.t+=step;if(u._jw.t<1.5)continue;u._jw=null;have.push(u.st);
+if(have.length>=list.length&&!S.journalDone.includes(n)){S.journalDone.push(n);S.stars+=2;hud();toast('📖 '+n+' journal complete! +2 ⭐');try{confetti(12)}catch(e){}}else toast('📖 Journal: '+n+' '+J_ICON[u.st]+' '+J_NAME[u.st]+' ('+have.length+'/'+list.length+')');save();break}}
 function questCheck(){S.quests=S.quests||[];for(let i=1;i<4;i++){const ds=dinos.filter(d=>d.userData.isl===i&&!d.userData.baby);if(ds.length&&!S.quests.includes(i)&&ds.every(d=>S.bond[d.userData.n]>0)){S.quests.push(i);S.stars+=3;setTimeout(()=>toast('🏅 '+isl[i].n+' quest done: met every dino! +3 ⭐'),900)}}}
 const mmc=$('mm').getContext('2d');let mmF=0;
 function mmDraw(){if(++mmF%4)return;const c=mmc,k=96/250,X=x=>48+x*k,Y=z=>48+z*k;c.clearRect(0,0,96,96);c.fillStyle='#3f95a8';c.fillRect(0,0,96,96);c.fillStyle='#6f9a56';isl.forEach(i=>{c.beginPath();c.arc(X(i.x),Y(i.z),i.r*k*.9,0,6.3);c.fill()});c.fillStyle='#ffd34f';eggs.forEach(g=>c.fillRect(X(g.position.x)-1,Y(g.position.z)-1,3,3));c.fillStyle='#fff';dinos.forEach(d=>c.fillRect(X(d.position.x)-1,Y(d.position.z)-1,2,2));c.save();{const mp=window._mp||pl.position;c.translate(X(mp.x),Y(mp.z))}c.rotate(-yaw);c.fillStyle='#e5484d';c.beginPath();c.moveTo(0,-5);c.lineTo(3.5,4);c.lineTo(-3.5,4);c.fill();c.restore()}
@@ -521,7 +531,7 @@ function questJournal(){
  panel('📜','ADVENTURE QUESTS',lines,ready?'CLAIM '+ready.reward+' ⭐':'KEEP EXPLORING',ready?()=>{S.questClaimed.push(ready.id);S.stars+=ready.reward;save();hud();closeP();toast('🏆 Quest complete: '+ready.title+'!')}:closeP);
 }
 $('quests').onclick=questJournal;
-$('buddy').onclick=()=>{const all=Object.keys(SP).map(n=>(S.bond[n]!==undefined?'✅ ':'❔ ')+n+(S.bond[n]?' · lvl '+Math.floor(S.bond[n]/3):'')).join('\n');panel('📖','DINO DEX','Pet each dino to discover it!\n\n'+all+'\n\n🍼 Babies: '+(S.babies.map(b=>b.k).join(', ')||'none yet'),'',null)};
+$('buddy').onclick=()=>{const all=Object.keys(SP).map(n=>(S.bond[n]!==undefined?'✅ ':'❔ ')+n+(S.bond[n]?' · lvl '+Math.floor(S.bond[n]/3):'')+'  '+jStamps(n)+(S.journalDone.includes(n)?' ⭐':'')).join('\n');panel('📖','DINO DEX','Pet each dino to discover it! Watch dinos up close to fill in their journal stamps. Complete a species for +2 ⭐\n\n'+jLegend()+'\n\n'+all+'\n\n🍼 Babies: '+(S.babies.map(b=>b.k).join(', ')||'none yet'),'',null)};
 
 // Assign a nearby dinosaur to the nearest built habitat.
 $('habitats').onclick=()=>{
@@ -530,8 +540,26 @@ $('habitats').onclick=()=>{
  const d=nearest(18,x=>!x.userData.baby&&!x.userData.d.fly);
  const assigned=h.assigned||[];
  const names=assigned.join(', ')||'No dinosaurs assigned yet';
- panel('🏡','DINO HABITATS','Nearest habitat at '+Math.round(h.x)+', '+Math.round(h.z)+'\nResidents: '+names+'\n\n'+(d?'Nearby dinosaur: '+d.userData.n:'Walk closer to a dinosaur to assign it.') ,d?'ASSIGN '+d.userData.n:'CLOSE',d?()=>{if(!h.assigned)h.assigned=[];if(!h.assigned.includes(d.userData.n)){h.assigned.push(d.userData.n);d.userData.home={x:h.x,z:h.z};S.stars++;save();hud();toast(d.userData.n+' moved into its habitat! +1 ⭐')}else toast('That dinosaur already lives here!');closeP()}:closeP);
+ panel('🏡','DINO HABITATS','Nearest habitat at '+Math.round(h.x)+', '+Math.round(h.z)+'\nResidents: '+names+'\n\n'+nestInfo(h)+'\n\n'+(d?'Nearby dinosaur: '+d.userData.n:'Walk closer to a dinosaur to assign it.') ,d?'ASSIGN '+d.userData.n:'CLOSE',d?()=>{if(!h.assigned)h.assigned=[];if(!h.assigned.includes(d.userData.n)){h.assigned.push(d.userData.n);d.userData.home={x:h.x,z:h.z};S.stars++;save();hud();toast(d.userData.n+' moved into its habitat! +1 ⭐')}else toast('That dinosaur already lives here!');closeP()}:closeP);
 };
+
+// ---------- Nesting: cozy habitats fill a comfort meter, then a resident lays an egg ----------
+S.nestEggs=S.nestEggs||[];
+function nestEggMesh(id,x,z){const y=H(x,z),g=new T.Group(),e=new T.Mesh(SG,EM);e.scale.set(.4,.55,.4);e.position.y=.7;g.add(e);const st=new T.Mesh(new T.TorusGeometry(.3,.06,6,14),M(0x8fbf6a));st.rotation.x=Math.PI/2;st.position.y=.7;g.add(st);g.position.set(x,y,z);g.userData={id,y};sc.add(g);eggs.push(g)}
+S.nestEggs=S.nestEggs.filter(n=>!S.found.includes(n.id));S.nestEggs.forEach(n=>nestEggMesh(n.id,n.x,n.z));
+// Residents remember their habitat after a reload (home was only set at assign time before)
+S.habitats.forEach(h=>(h.assigned||[]).forEach(n=>{const d=dinos.find(x=>x.userData.n===n&&!x.userData.baby&&!x.userData.home);if(d)d.userData.home={x:h.x,z:h.z}}));
+const nearBuilt=(h,k)=>S.built.some(b=>b.kind===k&&Math.hypot(b.x-h.x,b.z-h.z)<10);
+const nestRes=h=>(h.assigned||[]).map(n=>dinos.find(d=>d.userData.n===n&&!d.userData.baby)).filter(d=>d&&Math.hypot(d.position.x-h.x,d.position.z-h.z)<6);
+const nestWaiting=h=>S.nestEggs.some(n=>n.h===h.x.toFixed(1)+','+h.z.toFixed(1)&&!S.found.includes(n.id));
+function nestInfo(h){const c=Math.floor(h.comfort||0),bar='🟩'.repeat(Math.round(c/20))+'⬜'.repeat(5-Math.round(c/20));
+return '🪺 Comfort '+bar+' '+c+'%'+(nestWaiting(h)?'\nAn egg is waiting in the nest! Go pick it up.':'')+'\n'+(nearBuilt(h,'pond')?'✅':'➕')+' 🌊 pond nearby (faster)\n'+(nearBuilt(h,'flower')?'✅':'➕')+' 🌸 flowers nearby (faster)\n'+((h.assigned||[]).length?'Residents feel cozy while they are home.':'Assign a dinosaur so it can nest here.')}
+let _nT=0;function nestTick(dt){_nT+=dt;if(_nT<1)return;const step=_nT;_nT=0;if(paused)return;
+for(const h of S.habitats){if(nestWaiting(h))continue;const r=nestRes(h);if(!r.length)continue;const before=h.comfort||0;
+h.comfort=Math.min(100,before+step*.5*(nearBuilt(h,'pond')?1.5:1)*(nearBuilt(h,'flower')?1.5:1));
+if(before<50&&h.comfort>=50)toast('🪺 '+r[0].userData.n+' is getting cozy in its habitat!');
+if(h.comfort>=100){h.comfort=0;h.nests=(h.nests||0)+1;const id='nest'+Date.now().toString(36),a=Math.random()*6.28,x=h.x+Math.cos(a)*1.2,z=h.z+Math.sin(a)*1.2;S.nestEggs.push({id,x,z,h:h.x.toFixed(1)+','+h.z.toFixed(1)});nestEggMesh(id,x,z);toast('🥚 '+r[0].userData.n+' laid an egg in your habitat!');try{confetti(10)}catch(e){}save()}
+else if(Math.floor(before/25)!==Math.floor(h.comfort/25))save()}}
 
 $('credits').onclick=()=>panel('🎨','3D MODEL CREDITS',`Dinosaur models by vinish.dev. Licensed under Creative Commons Attribution 4.0 (CC BY 4.0). The model files ship with the game.
 
@@ -578,7 +606,7 @@ function frontierEffects(dt){const nearSnow=Math.hypot(pl.position.x,pl.position
 // ---------- main loop ----------
 // MIC-61: on-foot movement tuning in one place. Walk was 8 m/s, run 14, turn 2.6 rad/s, camera chase up to 4.2 rad/s.
 const WALK={slow:3.2,normal:4.4,fast:6},MOVE={run:1.5,turn:1.6,tapTurn:5,camRate:6,camMax:2.6};
-const walkSp=()=>WALK[S.walk]||WALK.normal;
+const walkSp=()=>WALK[S.walk]||WALK.slow; // MIC-63: SLOW is the default
 let hold=0,rm=1,ranT=0;
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.04,(now-last)/1000);last=now;if(paused)return;time+=dt;atmos(dt);
@@ -598,7 +626,7 @@ const g2=GY(p.x,p.z,p.y),gy=diving?SEA-3.2+Math.sin(time*2)*.12:swim?SEA-.6+Math
 if(jumping){p.y+=vy*dt;vy-=20*dt;if(p.y<=gy){p.y=gy;jumping=false;vy=0}}else p.y=gy;
 const _m=window._mp||p,bi=isl.find(i=>Math.hypot(_m.x-i.x,_m.z-i.z)<i.r*.95);const bn=bi?bi.n:swim?'SWIMMING':'OPEN OCEAN';if(bi&&!S.visited.includes(bi.n)){S.visited.push(bi.n);save();hud();toast('🗺️ Discovered '+bi.n+'!')}const ik=bi?isl.indexOf(bi):0;$('biome').textContent=(bi?(bi.n==='FROSTFALL ISLAND'?'❄️ ':'🌲 '):'🌊 ')+bn+(ik>0&&ik<IT.length?' · '+IT[ik].e+' '+S.items.filter(x=>x[1]==ik).length+'/5':'');
 for(let i=eggs.length-1;i>=0;i--){const g=eggs[i];g.rotation.y+=dt*.8;g.position.y=g.userData.y+Math.sin(time*2+i)*.12+.1;if(Math.hypot(g.position.x-p.x,g.position.z-p.z)<2.1&&(mounted||Math.abs(p.y-g.userData.y)<2.5)){S.found.push(g.userData.id);S.eggs++;S.stars++;sc.remove(g);eggs.splice(i,1);save();hud();toast('🥚 Egg collected! +1 ⭐');blip(600,1200,.25,'triangle',.08,3000)}}
-itemsTick();dinos.forEach(d=>updDino(d,dt));updateCinematicDinoAnimations(dt);ecosystemTick(dt);frontierEffects(dt);
+itemsTick();dinos.forEach(d=>updDino(d,dt));updateCinematicDinoAnimations(dt);ecosystemTick(dt);journalTick(dt);frontierEffects(dt);
 if(mounted){const m=mounted,mu=m.userData;const seatHeight=mu.realModel?(mu.seatH||Math.max(1.55,mu.by*.92)):((mu.by+.6)*mu.s+mu.bg.position.y*mu.s);p.set(m.position.x,m.position.y+seatHeight,m.position.z);pl.rotation.y=m.rotation.y+Math.PI/2;jumping=false;pl.userData.legs.forEach((l,i)=>{l.rotation.x=-1.15;l.rotation.z=(i?1:-1)*.28});pl.userData.arms.forEach((a,i)=>{a.rotation.x=-.25;a.rotation.z=(i?-.18:.18)})}
 underwaterTick(dt);const fw=new T.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
 if(view==='first'){const eye=new T.Vector3(p.x,p.y+(diving?1.2:2.1),p.z);cam.position.lerp(eye,1-Math.pow(.00002,dt));cam.lookAt(eye.x+fw.x*14,eye.y+fw.y*14-pitch*8,eye.z+fw.z*14)}
@@ -874,7 +902,7 @@ const _hst=document.createElement('style');_hst.textContent='.hudmin #tag,.hudmi
 // 6) minimap north + full map with zoom/pan
 function mmN(){if(mmF%4)return;const c=mmc;c.save();c.fillStyle='#fff';c.strokeStyle='#24334b';c.lineWidth=2;c.font='bold 11px system-ui';c.textAlign='center';const a=-0,x=48,y=11;c.strokeText('N',x,y+4);c.fillText('N',x,y+4);c.restore()}
 $('mm').style.pointerEvents='auto';
-const fm=document.createElement('div');fm.id='fmap';fm.innerHTML='<canvas id="fmc" width="640" height="640"></canvas><div class="r"><button class="b" id="fz1">➕ Zoom</button><button class="b" id="fz2">➖ Zoom</button><button class="b" id="fc">🎯 Me</button><button class="b" id="fx">✕ Close</button></div><div style="color:#fff;font-weight:900;font-size:12px">Drag to pan · 🧍 you · 🥚 eggs · 💎 treasure · ⚪ dinos · dim = unexplored</div>';document.body.appendChild(fm);
+const fm=document.createElement('div');fm.id='fmap';fm.innerHTML='<canvas id="fmc" width="640" height="640"></canvas><div class="r"><button class="b" id="fz1">➕ Zoom</button><button class="b" id="fz2">➖ Zoom</button><button class="b" id="fc">🎯 Me</button><button class="b" id="fx">✕ Close</button></div><div style="color:#fff;font-weight:900;font-size:12px">Drag to pan · tap a visited island to travel · 🧍 you · 🥚 eggs · 💎 treasure · ⚪ dinos · dim = unexplored</div>';document.body.appendChild(fm);
 let _fz=1.4,_fx=0,_fz2=0,_fo=false;const fcv=$('fmc'),fcx=fcv.getContext('2d');
 function drawFull(){if(!_fo)return;const W=640,k=W/260*_fz,X=x=>W/2+(x-_fx)*k,Y=z=>W/2+(z-_fz2)*k,c=fcx;c.fillStyle='#2f7f96';c.fillRect(0,0,W,W);
 isl.forEach(i=>{const seen=S.visited.includes(i.n);c.fillStyle=seen?'#78a35a':'#3d5d52';c.beginPath();c.arc(X(i.x),Y(i.z),i.r*k*.92,0,6.3);c.fill();c.fillStyle=seen?'#fff':'#b8c9c4';c.font='bold '+Math.max(11,12*_fz)+'px system-ui';c.textAlign='center';c.fillText(seen?i.n:'? UNEXPLORED',X(i.x),Y(i.z)+4)});
@@ -885,6 +913,14 @@ c.fillStyle='#fff';c.font='bold 18px system-ui';c.fillText('N ↑',32,28)}
 $('mm').addEventListener('click',()=>{_fo=true;fm.style.display='flex';_fx=(window._mp||pl.position).x;_fz2=(window._mp||pl.position).z;paused=true});
 const closeF=()=>{_fo=false;fm.style.display='none';paused=false};$('fx').onclick=closeF;$('fz1').onclick=()=>{_fz=Math.min(4,_fz*1.3);drawFull()};$('fz2').onclick=()=>{_fz=Math.max(.6,_fz/1.3);drawFull()};$('fc').onclick=()=>{_fx=(window._mp||pl.position).x;_fz2=(window._mp||pl.position).z;drawFull()};
 let _fd2=null;fcv.addEventListener('pointerdown',e=>{_fd2={x:e.clientX,y:e.clientY};fcv.setPointerCapture(e.pointerId)});fcv.addEventListener('pointermove',e=>{if(!_fd2)return;const r=fcv.getBoundingClientRect(),k=640/r.width/(640/260*_fz);_fx-=(e.clientX-_fd2.x)*k*(640/r.width)/(640/r.width);_fz2-=(e.clientY-_fd2.y)*k*(640/r.width)/(640/r.width);_fd2={x:e.clientX,y:e.clientY};drawFull()});fcv.addEventListener('pointerup',()=>_fd2=null);
+// Fast travel: tap a visited island on the big map (a tap, not a drag)
+const TRAVEL_SPOTS={'EMERALD FOREST':[0,12]};
+function travelSpot(i){const b=TRAVEL_SPOTS[i.n];if(b)return b;for(let rr=i.r*.25;rr<i.r*.8;rr+=1.5)for(let a=0;a<6.28;a+=.5){const x=i.x+Math.cos(a)*rr,z=i.z+Math.sin(a)*rr;if(H(x,z)>.35&&!OB.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+1))return[x,z]}return[i.x,i.z]}
+function fastTravel(i){if(INSIDE||pl.position.x>ROOMX){toast('🚪 Step outside first!');return}if(diving){toast('🌊 Surface first!');return}if(mounted)dismount();const[x,z]=travelSpot(i);pl.position.set(x,H(x,z)+.3,z);vy=0;jumping=false;yaw=Math.atan2(x-i.x,z-i.z);save();toast('✨ Traveled to '+i.n.charAt(0)+i.n.slice(1).toLowerCase())}
+let _ftd=null;fcv.addEventListener('pointerdown',e=>{_ftd={x:e.clientX,y:e.clientY}});
+fcv.addEventListener('pointerup',e=>{if(!_ftd||Math.hypot(e.clientX-_ftd.x,e.clientY-_ftd.y)>8){_ftd=null;return}_ftd=null;const r=fcv.getBoundingClientRect(),k=640/260*_fz,px=(e.clientX-r.left)*640/r.width,py=(e.clientY-r.top)*640/r.height,wx=_fx+(px-320)/k,wz=_fz2+(py-320)/k,i=isl.find(q=>Math.hypot(wx-q.x,wz-q.z)<q.r);if(!i)return;
+if(!S.visited.includes(i.n)){toast('❓ Explore there first to unlock travel');return}const mp=window._mp||pl.position;if(Math.hypot(mp.x-i.x,mp.z-i.z)<i.r){toast('📍 You are already here');return}
+closeF();panel('🗺️','TRAVEL','Travel to '+i.n+'?','✨ TRAVEL',()=>{closeP();fastTravel(i)})});
 // 7) settings: camera, controls, pause, unstick
 (()=>{const m=$('menu'),tabs=m.querySelector('.tabs'),g=document.createElement('div');g.className='grp';const tb=document.createElement('button');tb.className='b';tb.textContent='🎮 Controls';tabs.appendChild(tb);m.appendChild(g);
 tb.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('on'));tb.classList.add('on');m.querySelectorAll('.grp').forEach(x=>x.classList.remove('on'));g.classList.add('on')};
@@ -892,7 +928,7 @@ tabs.querySelectorAll('button').forEach(b=>{if(b!==tb)b.addEventListener('click'
 const add=(id,lab,fn)=>{const b=document.createElement('button');b.className='b';b.id=id;b.onclick=()=>{fn();b.textContent=lab()};b.textContent=lab();g.appendChild(b)};
 const sv=()=>{S.cam.dist=camDist;S.cam.h=camH;save()};
 add('cSens',()=>'🎚️ LOOK SPEED '+S.cam.sens.toFixed(1)+'x',()=>{const a=[.6,.8,1,1.3,1.7];S.cam.sens=a[(a.indexOf(S.cam.sens)+1)%5]||1;sv()});
-add('cWalk',()=>'🚶 WALK SPEED: '+(S.walk||'normal').toUpperCase(),()=>{const o=['slow','normal','fast'];S.walk=o[(o.indexOf(S.walk||'normal')+1)%3];save();toast('🚶 Walk speed: '+S.walk)});
+add('cWalk',()=>'🚶 WALK SPEED: '+(S.walk||'slow').toUpperCase(),()=>{const o=['slow','normal','fast'];S.walk=o[(o.indexOf(S.walk||'slow')+1)%3];save();toast('🚶 Walk speed: '+S.walk)});
 add('cInv',()=>'↕️ INVERT Y: '+(S.cam.inv?'ON':'OFF'),()=>{S.cam.inv=S.cam.inv?0:1;sv()});
 add('cDist',()=>'📏 CAMERA DISTANCE '+({.8:'NEAR',1:'MID',1.3:'FAR'}[camDist]||'MID'),()=>{camDist=camDist===.8?1:camDist===1?1.3:.8;sv()});
 add('cH',()=>'📐 CAMERA HEIGHT '+({.8:'LOW',1:'MID',1.25:'HIGH'}[camH]||'MID'),()=>{camH=camH===.8?1:camH===1?1.25:.8;sv()});
@@ -1089,16 +1125,18 @@ function buildRoom(def){const k=def.room.k||1.6,sp=def.stairs||[];
  // inside: everything scaled by k on a flat pad out east
  const fp=def.fp||[-def.w/2,-def.d/2,def.w/2,def.d/2],ext={};
  for(const f in def.ext||{}){const e=def.ext[f],o={};for(const w in e)o[w]=scaleOps(e[w],k);ext[f]=o}
- const nodes={};for(const n in def.nodes||{}){if(n==='out')continue;const q=def.nodes[n];nodes[n]=[q[0]*k,q[1]*k,q[2]||0]}
+ const nodes={};if(def.room.nodes)Object.assign(nodes,def.room.nodes);else for(const n in def.nodes||{}){if(n==='out')continue;const q=def.nodes[n];nodes[n]=[q[0]*k,q[1]*k,q[2]||0]}
  const spots={};for(const t in def.spots||{}){const q=def.spots[t];spots[t]=Object.assign({},q,{x:q.x*k,z:q.z*k})}
  const id=Object.assign({},def,{x:ROOMX+60+_roomN*70,z:0,h:ROOMY-.1,w:def.w*k,d:def.d*k,fp:fp.map(v=>v*k),inr:def.inr?def.inr.map(v=>v*k):undefined,
   pad:undefined,chim:undefined,roof:'none',noPlinth:1,props:[],extra:undefined,ext,nodes,spots:def.spots?spots:undefined,
   int:(def.int||[]).map(w=>[w[0],w[1],w[2]*k,w[3]*k,w[4]*k,scaleOps(w[5],k),w[6]]),
   stairs:sp.map(s=>Object.assign({},s,{x:s.x*k,z:s.z*k})),
-  furn:(def.furn||[]).map(it=>[it[0],it[1]*k,it[2]*k,it[3],it[4],it[5]]).concat(def.room.add||[])});
+  furn:(def.room.furn||(def.furn||[]).map(it=>[it[0],it[1]*k,it[2]*k,it[3],it[4],it[5]])).concat(def.room.add||[])});
  _roomN++;const room=buildB(id);room.remote=true;room.twin=shell;shell.twin=room;
  // the 'out' nav node stays at the real front step in the village, so NPCs walk up to the shell and step through
  const q=(def.nodes||{}).out;if(q)room.nodes.out={x:shell.X(q[0]),z:shell.Z(q[1]),f:0,y:shell.fy(0)};
+ // outdoor props (fish rack, etc.) are built with the shell; file their NPC spots under the building's own id
+ for(const t in shell.spots){room.spots[t]=Object.assign(shell.spots[t],{b:room})}shell.spots={};
  // pair outside doors with their inside twins (perimeter doors are built first, in the same order)
  const nd=Math.min(shell.doors.length,room.doors.length);
  for(let i=0;i<nd;i++){const a=shell.doors[i],b=room.doors[i];a.portal='in';b.portal='out';a.pair=b;b.pair=a;b.lock=undefined;b.hours=undefined}
@@ -1154,6 +1192,13 @@ const DEFS=[
  nodes:{out:[.8,4.65,0],in:[.8,2.4,0],w1:[-.9,2.0,0],main:[-.5,-.9,0],dnW:[1.5,-2.9,-1],bh:[1.4,.4,-1],bB:[-1.5,1.6,-1]},
  edges:[['out','in'],['in','w1'],['w1','main'],['dnH','in'],['dnL','dnW'],['dnW','bh'],['bh','bB']]},
 {id:'cabin',name:"Hazel's Cabin",style:'wood',x:-23.4,z:-5.8,h:1.0,w:5.5,d:4.5,pad:[-3.8,-3.4,5.6,4.2],floors:1,roof:'gable',chim:[1.9,-1.7],hours:[5,22],
+ room:{k:1.8,nodes:{in:[0,2.7,0],hub:[-.4,.3,0],hubN:[.3,-1.4,0]},furn:[
+  ['bed',-3.6,-2.6,PI/2,0,{sp:'sleep',tag:'bed',nd:'hubN'}],['shelf',-1.4,-3.75,0,0,{id:'hzlog',title:"Hazel's fishing log",text:'Mon: three trout. Tue: one boot. Wed: the big one got away AGAIN. Thu: rain. Fished anyway.'}],
+  ['stove',3.6,-3.2,0,0,{sp:'stand',tag:'stove',nd:'hubN'}],['barrel',4.5,-1.9,0,0],
+  ['table',2.8,.7,0,0],['chair',2.4,1.5,PI,0,{sp:'sit',tag:'eat',nd:'in'}],['chair',3.2,1.5,PI,0,{sp:'sit',tag:'eat2',nd:'in'}],
+  ['chest',-4.45,1.4,PI/2,0,{id:'cabin',loot:{stars:2,egg:1,note:"Hazel's stash: spare rope, two dried fish, and an egg wrapped in cloth.",title:"Hazel's note",nid:'hazel1'}}],
+  ['barrel',-3.8,3.3,0,0],['crate',-4.4,2.6,0,0],['sack',-3.0,3.5,0,0],['rug',-.4,.2,0,0],['rug',-3.2,-.6,0,0],
+  ['torch',-4.7,-.6,0,0],['torch',4.7,.4,0,0],['torch',1.4,-3.7,0,0]]},
  ext:{0:{s:[DOOR(0,1.2,{front:1,hours:[5,22]}),WIN(-1.8,.9),WIN(1.8,.9)],n:[WIN(0,1.0)],w:[WIN(.3,1.0)],e:[WIN(.6,1.0)]}},
  furn:[['bed',-1.5,-1.5,PI/2,0,{sp:'sleep',tag:'bed',nd:'hubN'}],['stove',1.9,-1.7,0,0,{sp:'stand',tag:'stove',nd:'hubN'}],['table',1.5,.4,0,0],['chair',1.1,1.2,PI,0,{sp:'sit',tag:'eat',nd:'in'}],['chair',1.9,1.2,PI,0,{sp:'sit',tag:'eat2',nd:'in'}],
   ['chest',-2.35,.9,PI/2,0,{id:'cabin',loot:{stars:2,egg:1,note:"Hazel's stash: spare rope, two dried fish, and an egg wrapped in cloth.",title:"Hazel's note",nid:'hazel1'}}],['barrel',-1.2,1.7,0,0],['rug',-.3,.1,0,0],['torch',-2.4,-.3,0,0]],
@@ -1395,7 +1440,30 @@ function doInteract(){if(DLG&&DLG.style.display==='block'){return true}const it=
 // ---------- time / events / persistence ----------
 function cks(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'.'+s.length}
 let _lastBak=0;
-function snapWorld(){WS.clock=dayClock;WS.saved=Date.now();WS.day=Math.floor(absH()/24)+1;const ds={};dinos.forEach((d,i)=>{const u=d.userData;if(u.baby||u.d.fly)return;ds[i]={n:u.n,h:Math.round(u.hunger||0),t:Math.round(u.thirst||0),e:Math.round(u.energy===undefined?100:u.energy),x:+d.position.x.toFixed(1),z:+d.position.z.toFixed(1)}});WS.dino=ds;WS.npcAct={};for(const n of NPCL)WS.npcAct[n.def.id]=n.act||'';WS.ver=2}
+function snapWorld(){WS.clock=dayClock;WS.saved=Date.now();WS.day=Math.floor(absH()/24)+1;const ds={};dinos.forEach((d,i)=>{const u=d.userData;if(u.baby||u.d.fly)return;ds[i]={n:u.n,h:Math.round(u.hunger||0),t:Math.round(u.thirst||0),e:Math.round(u.energy===undefined?100:u.energy),x:+d.position.x.toFixed(1),z:+d.position.z.toFixed(1)}});WS.dino=ds;WS.npcAct={};for(const n of NPCL)WS.npcAct[n.def.id]=n.act||'';WS.pl=playerSnap()||WS.pl;WS.ver=2}
+// ----- MIC-83: remember where the player is, and put them back there on load -----
+// Saved: position, facing, camera yaw, island and room. Riding, diving and swimming are saved as a safe
+// on-foot spot (beside the dino / at the same x,z) and land-checked again on load. Old saves have no
+// WS.pl and start at the normal spawn.
+function playerSnap(){if(window.__mgActive)return null;const p=pl.position;if(![p.x,p.y,p.z,yaw,pl.rotation.y].every(Number.isFinite))return null;
+ let x=p.x,y=p.y,z=p.z,st='walk';
+ if(mounted){const m=mounted,s=m.userData.s||1;x=m.position.x+Math.sin(m.rotation.y)*2.6*s;z=m.position.z+Math.cos(m.rotation.y)*2.6*s;y=H(x,z);st='ride'}
+ else if(diving){y=SEA;st='dive'}
+ const bi=isl.find(i=>Math.hypot(x-i.x,z-i.z)<i.r*.95);
+ return{v:1,x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),face:+pl.rotation.y.toFixed(3),yaw:+yaw.toFixed(3),pitch:+pitch.toFixed(3),isl:bi?bi.n:null,room:INSIDE&&INT?INT.id:null,st}}
+function landSpot(x,z){const ok=(qx,qz)=>H(qx,qz)>.6&&!inBldg(qx,qz,1.5)&&!OB.some(o=>Math.hypot(o.x-qx,o.z-qz)<o.r+1.4);if(ok(x,z))return[x,z];
+ for(let r=2;r<=160;r+=2)for(let a=0;a<16;a++){const an=a/16*6.283+r*.37,qx=x+Math.cos(an)*r,qz=z+Math.sin(an)*r;if(Math.abs(qx)<140&&Math.abs(qz)<140&&ok(qx,qz))return[qx,qz]}return null}
+function restorePlayer(){const P=WS.pl;if(!P||typeof P!=='object')return false;if(![P.x,P.y,P.z].every(Number.isFinite))return false;
+ let x=P.x,y=P.y,z=P.z;
+ if(x>ROOMX){// inside a "bigger on the inside" room: only if that room still exists
+  const r=A20.find(b=>b.remote&&!b.isShell&&x>b.inr.x0&&x<b.inr.x1&&z>b.inr.z0&&z<b.inr.z1);if(!r)return false;const g=GY(x,z,y+.2);y=Number.isFinite(g)?g:y}
+ else{if(Math.abs(x)>200||Math.abs(z)>200)return false;
+  const water=H(x,z)<SEA-.3&&!inBldg(x,z,.5);
+  if(water||P.st==='dive'){const s=landSpot(x,z);if(!s)return false;[x,z]=s;y=H(x,z)}
+  else{const g=GY(x,z,y+.2);y=Number.isFinite(g)?Math.max(g,H(x,z)>g?H(x,z):g):H(x,z)}}
+ pl.position.set(x,y,z);vy=0;jumping=false;
+ if(Number.isFinite(P.face))pl.rotation.y=P.face;if(Number.isFinite(P.yaw))yaw=P.yaw;if(Number.isFinite(P.pitch))pitch=clamp(P.pitch,-1,.9);
+ _cpI=0;v19cam.boot=0;_lpx=x;_lpz=z;return true}
 function persist20(){try{if(window.__erasing||window.__mgActive)return;snapWorld();const str=JSON.stringify(S),now=Date.now();const prev=localStorage.getItem(KEY);if(prev&&now-_lastBak>45000){try{JSON.parse(prev);localStorage.setItem(KEY+'_bak',prev);_lastBak=now}catch(e){}}localStorage.setItem(KEY,str);localStorage.setItem(KEY+'_sum',cks(str));_dirty=0}catch(e){}}
 function loadSave20(){let raw=null,obj=null;try{raw=localStorage.getItem(KEY)}catch(e){}if(raw){try{obj=JSON.parse(raw);if(!obj||typeof obj!=='object')throw 0}catch(e){obj=null}}
 if(!obj&&raw){try{if(!localStorage.getItem(KEY+'_corrupt'))localStorage.setItem(KEY+'_corrupt',raw)}catch(e){}window._lost=1;try{const bak=localStorage.getItem(KEY+'_bak');if(bak){const o=JSON.parse(bak);if(o&&typeof o==='object'){obj=o;window._recovered=1;window._lost=0}}}catch(e){}}return obj||{}}
@@ -1499,7 +1567,7 @@ dinos.forEach((d,i)=>{const u=d.userData;if(u.baby||u.d.fly||d===mounted||u.fall
  // herbivores flee a nearby predator
  if(!u.d.carn&&u.st!=='sleep'){for(const o of dinos){const w=o.userData;if(!w.d.carn||w.baby||w.d.fly||w.fall>time)continue;const k=o.position.distanceTo(d.position);if(k<13&&Math.random()<.5){const fx=d.position.x-o.position.x,fz=d.position.z-o.position.z,fl=Math.hypot(fx,fz)||1,nx=d.position.x+fx/fl*9,nz=d.position.z+fz/fl*9;if(H(nx,nz)>.6){u.tgt={x:nx,z:nz};u.st='go';u.after='idle';u.t=3}break}}}})}
 // ---------- main per-frame hook ----------
-let _clkT=0;function v20(dt){if(!dt||dt>.2)return;try{streamTick(dt);insideTick(dt);doorsTick(dt);npcsTick(dt);lightsTick(dt);smokeTick(dt);eventsTick(dt);_socT-=dt;if(_socT<=0){_socT=1.2;socialTick()}dinoTick(dt);ambientTick(dt)}catch(e){if(!v20.err){v20.err=1;console.warn('v20',e)}}
+let _clkT=0;function v20(dt){if(!dt||dt>.2)return;try{streamTick(dt);insideTick(dt);doorsTick(dt);npcsTick(dt);lightsTick(dt);smokeTick(dt);eventsTick(dt);_socT-=dt;if(_socT<=0){_socT=1.2;socialTick()}dinoTick(dt);ambientTick(dt);nestTick(dt)}catch(e){if(!v20.err){v20.err=1;console.warn('v20',e)}}
 try{ambSmooth(dt);lightsSmooth(dt);followCam(dt);tapMarkTick(dt)}catch(e){}
 v20cam(dt);_uiT-=dt;if(_uiT<=0){_uiT=.15;uiTick()}_saveT-=dt;if(_saveT<=0){_saveT=20;if(_dirty||true)persist20()}}
 function uiTick(){const b=$('int20'),it=DLG&&DLG.style.display==='block'?null:findInteract();if(DLG&&DLG.style.display==='block'){const id=DLG.dataset.n,n=NPCL.find(x=>x.def.id===id);if(!n||Math.hypot(n.g.position.x-pl.position.x,n.g.position.z-pl.position.z)>6)closeDlg()}
@@ -1581,16 +1649,62 @@ function v20init(){if(!S.intCam)S.intCam='auto';advanceClock();for(const d of DE
  for(const b of A20){b.vis=true;for(const d of b.doors){if(!d.portal&&WW.get('do:'+d.id)){setDoor(d,true,true);d.t=1;d.gr.rotation.y=d.rot;d.byPlayer=true}if(d.hours){d.closedByHours=!inH(h,d.hours[0],d.hours[1]);if(!d.closedByHours&&(b.def.commercial||d.name==='castle gate')&&!WW.has('do:'+d.id)&&!d.open){setDoor(d,true,true);d.t=1;d.gr.rotation.y=d.rot;d.keepOpen=true}}}
   for(const s of b.secrets)if(WW.has('sec:'+s.id))revealSecret(s,true)}
  spawnNPCs();window.NPCL_=NPCL;evictFromPads();for(const n of NPCL){npcAbstract(n);n.inited=true}{const _v=NPCL.find(n=>n.def.visitor);if(_v)_v.present=visiting(_v.def)}
+ try{window.__restored=restorePlayer()}catch(e){window.__restored=false}
  lightsTick.__init=1;if(typeof document!=='undefined'&&!window.__TEST){uiInit();tapInit()}
  if(window._lost)setTimeout(()=>toast('⚠️ Your save was unreadable and no backup existed — a copy was kept aside (dinoworld_v2_corrupt).'),2500);if(window._recovered)setTimeout(()=>toast('⚠️ Your save was damaged — restored from backup.'),2500);
  if(WS.awayMin>=1)setTimeout(()=>toast('🕰️ You were away ~'+Math.max(1,Math.round(WS.awayMin))+' real min — the world kept moving ('+hLabel(hour())+').'),3500)}
 
 v20init();window.__w20=1;
+// ===== MIC-64: QA hooks. Only active with ?qa in the URL; players never see them. =====
+// window.__qa is what the automated tests and the UAT Specialist use. ?scene=<id>&hour=<h> jumps straight to a scene.
+if(/[?&]qa\b/.test(location.search)){
+ const errs=[];addEventListener('error',e=>errs.push(String(e.message||e)));addEventListener('unhandledrejection',e=>errs.push(String(e.reason)));
+ const setHour=h=>{dayClock=((h-6+48)%24)/24*360;for(const b of A20)for(const d of b.doors)if(d.hours)d.closedByHours=!inH(h,d.hours[0],d.hours[1]);for(const n of NPCL){n.goalKey='';n.path=[];npcAbstract(n)}};
+ const room=id=>A20.find(b=>b.remote&&b.id===id);
+ const enter=id=>{const r=room(id);if(r){if(mounted)return'mounted';_portT=0;usePortal(r.doors[0].pair);return'room'}const q=NAVN[id+'.in'];if(q){pl.position.set(q.x,q.y,q.z);return'in-place'}return'unknown'};
+ const leave=()=>{if(INSIDE&&INT&&INT.remote){_portT=0;usePortal(INT.doors[0]);return true}return false};
+ const door=id=>{const b=A20.find(x=>x.id===id+'.ext')||A20.find(x=>x.id===id);const d=b&&(b.doors.find(x=>x.front)||b.doors[0]);if(!d)return false;const n=doorNormal(d,false);pl.position.set(d.cx+n[0]*1.8,d.y,d.cz+n[1]*1.8);yaw=Math.atan2(n[0],n[1]);pl.rotation.y=yaw+PI;_cpI=0;v19cam.boot=0;return true};
+ const check=()=>{const P=[],act4=['play','roam','patrol','serve'];
+  for(const n of NPCL){const d=n.def;for(const e of [...(d.sched||[]),...(d.freeSched||[])]){if(act4.includes(e[2])){for(const k of e[3].split('|'))if(!posOfKey(k))P.push(d.id+': waypoint "'+k+'" does not exist')}else if(!SPOTS[e[3]])P.push(d.id+': spot "'+e[3]+'" does not exist')}}
+  for(const k of ['plaza.a','plaza.b','plaza.c','plaza.d','plaza.well','tavern.s1','tavern.s2','tavern.s3','tavern.t1','castle.h1'])if(!SPOTS[k])P.push('event spot "'+k+'" does not exist');
+  for(const k in SPOTS){const s=SPOTS[k];if(s.ndId&&!NAVN[s.ndId]){P.push('spot "'+k+'" points at missing node "'+s.ndId+'"');continue}const nd=s.ndId||nearestNode(s.x,s.z,s.f);if(nd&&!route('g.P',nd))P.push('no walking route from the plaza to "'+k+'"')}
+  for(const b of A20)for(const d of b.doors)if(d.portal&&!(d.pair&&d.pair.pair===d))P.push('door "'+d.id+'" has no partner door');
+  for(const b of A20)if(b.remote&&!NAVN[b.id+'.out'])P.push('room "'+b.id+'" has no front step node');
+  const U=[...new Set(P)];return{ok:!U.length,problems:U,npcs:NPCL.length,spots:Object.keys(SPOTS).length,rooms:A20.filter(b=>b.remote).map(b=>b.id)}};
+ window.__qa={
+  state:()=>({x:+pl.position.x.toFixed(2),y:+pl.position.y.toFixed(2),z:+pl.position.z.toFixed(2),inside:INSIDE,room:INT?INT.id:null,hour:+hour().toFixed(2),walk:walkSp(),walkSetting:S.walk||null,yaw:+yaw.toFixed(3),facing:+pl.rotation.y.toFixed(3),mounted:!!mounted,paused:!!paused,stick:[mv.x,mv.z],time:+time.toFixed(2),label:(document.getElementById('int20')||{}).textContent||'',errors:errs.slice()}),
+  rooms:()=>A20.filter(b=>b.remote).map(b=>({id:b.id,name:b.name,w:+(b.fr.x1-b.fr.x0).toFixed(1),d:+(b.fr.z1-b.fr.z0).toFixed(1),outside:{w:+(b.twin.fr.x1-b.twin.fr.x0).toFixed(1),d:+(b.twin.fr.z1-b.twin.fr.z0).toFixed(1)}})),
+  buildings:()=>A20.filter(b=>!b.isShell).map(b=>b.id),
+  npc:id=>{const n=NPCL.find(x=>x.def.id===id);if(!n)return null;const q=n.g.position;return{id,act:n.act,x:+q.x.toFixed(2),z:+q.z.toFixed(2),inRoom:q.x>ROOMX,visible:n.g.visible,node:n.node}},
+  npcs:()=>NPCL.map(n=>n.def.id),
+  hour:setHour,enter,leave,door,check,
+  useDoor:id=>{const b=(INSIDE&&INT&&INT.id===id&&INT.remote)?INT:(A20.find(x=>x.id===id+'.ext')||A20.find(x=>x.id===id));const d=b&&(b.doors.find(x=>x.front)||b.doors[0]);if(!d)return false;_portT=0;doorUse(d);return true},
+  tp:(x,z)=>{if(x&&typeof x==='object'){z=x.z;x=x.x}pl.position.set(x,H(x,z)+.1,z)},
+  look:(y,p)=>{yaw=y;if(p!==undefined)pitch=p},
+  stick:(x,z)=>{if(x&&typeof x==='object'){z=x.z;x=x.x}mv.x=+x||0;mv.z=+z||0},
+  closePopups:()=>{try{closeP()}catch(e){}},
+  walkSetting:v=>{S.walk=v},
+  save:()=>{persist20();return WS.pl||null},
+  saved:()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},
+  restored:()=>!!window.__restored,
+  progress:()=>({stars:S.stars,eggs:S.eggs,found:S.found.length,babies:S.babies.length,items:(S.items||[]).length,habitats:S.habitats.length,nestEggs:(S.nestEggs||[]).length,quests:S.questClaimed.length,journal:S.journal?Object.keys(S.journal).length:0,visited:S.visited.slice(),day:WS.day,hour:+hour().toFixed(2)}),
+  diving:()=>diving,
+  dive:()=>{toggleDive();return diving},
+  ride:()=>{if(mounted)return true;const d=dinos.find(x=>!x.userData.baby&&!x.userData.d.fly&&H(x.position.x,x.position.z)>.6);if(!d)return false;pl.position.set(d.position.x+1.2,H(d.position.x+1.2,d.position.z),d.position.z);mount();return !!mounted}
+ };
+ // scene links: ?qa&scene=cabin&hour=10  (scene = a room or building id, "<id>.door" for the outside, or "village")
+ const Q=new URLSearchParams(location.search),sh=Q.get('hour'),sn=Q.get('scene');
+ // Apply once the game has really started (slow devices take longer), then re-apply once if something moved the player back.
+ const goScene=()=>{__qa.closePopups();if(sh!==null)setHour(+sh);if(sn){if(sn==='village')__qa.tp(-4,12);else if(/\.door$/.test(sn))door(sn.slice(0,-5));else enter(sn)}};
+ const atScene=()=>!sn||sn==='village'||/\.door$/.test(sn)||(INSIDE&&INT&&INT.id===sn)||!room(sn);
+ if(sh||sn){const t0=performance.now();const wait=()=>{if(time<1.5&&performance.now()-t0<30000)return setTimeout(wait,200);try{goScene();setTimeout(()=>{try{if(!atScene())goScene()}catch(e){errs.push('scene: '+e)}},2500)}catch(e){errs.push('scene: '+e)}};wait()}
+}
 
 /* ===== /v20 ===== */
 if(/[?&]qa\b/.test(location.search)){const _fe=document.createElement('div');_fe.id='qafps';_fe.style.cssText='position:fixed;z-index:60;left:50%;top:calc(env(safe-area-inset-top) + 4px);transform:translateX(-50%);background:#000a;color:#fff;font:700 12px monospace;padding:2px 8px;border-radius:8px;pointer-events:none';document.body.appendChild(_fe);let _fn=0,_ft=performance.now(),_fl=[];(function _fk(){_fn++;const t=performance.now();if(t-_ft>=1000){const f=Math.round(_fn*1000/(t-_ft));_fl.push(f);if(_fl.length>30)_fl.shift();const avg=Math.round(_fl.reduce((x,y)=>x+y,0)/_fl.length);_fe.textContent='FPS '+f+' avg '+avg+' min '+Math.min(..._fl)+' Q'+['H','L','M'][Q];_fn=0;_ft=t}requestAnimationFrame(_fk)})()}
 if(/[?&]qa\b/.test(location.search)){window.__qaAct={tp:(x,z)=>{pl.position.set(x,H(x,z)+.1,z)},near:n=>{const d=dinos.find(x=>x.userData.n===n&&!x.userData.baby);if(d){const r=(d.userData.modelLen||3)*.35+1;pl.position.set(d.position.x+r,H(d.position.x+r,d.position.z)+.1,d.position.z);d.userData.st='look';d.userData.t=5}},wx:w=>{wx=w;wxT=999},sleep:()=>sleepNow(),dive:()=>toggleDive()}}
-if(/[?&]qa\b/.test(location.search))window.__qa=()=>({fog:[sc.fog.near,sc.fog.far],wx,hemi:hemi.color.getHex(),absH:absH(),hour:hour(),diving,vill:villagers.map(v=>[v.userData.name,+(v.userData.angry>time)]),left:dinos.filter(d=>d.userData.realModel).map(d=>{let c=0;const rm=d.userData.realModel;d.traverse(o=>{if(!o.isMesh)return;let q=o,vis=true,inModel=false;while(q&&q!==d){if(q===rm)inModel=true;if(!q.visible)vis=false;q=q.parent}if(vis&&!inModel)c++});return[d.userData.n,c]}),dsz:dinos.filter(d=>d.userData.realModel).map(d=>{const b=new T.Box3().setFromObject(d.userData.realModel),z=b.getSize(new T.Vector3());return[d.userData.n,+z.x.toFixed(1),+z.y.toFixed(1),+z.z.toFixed(1),+(d.userData.seatH||0).toFixed(2)]}),t:time,yaw,heading:pl.rotation.y,cam:[cam.position.x,cam.position.z],pl:[pl.position.x,pl.position.z],mounted:!!mounted,hp:typeof playerHP!=='undefined'?playerHP:null,view});
+if(/[?&]qa\b/.test(location.search))window.__qaDump=()=>({fog:[sc.fog.near,sc.fog.far],wx,hemi:hemi.color.getHex(),absH:absH(),hour:hour(),diving,vill:villagers.map(v=>[v.userData.name,+(v.userData.angry>time)]),left:dinos.filter(d=>d.userData.realModel).map(d=>{let c=0;const rm=d.userData.realModel;d.traverse(o=>{if(!o.isMesh)return;let q=o,vis=true,inModel=false;while(q&&q!==d){if(q===rm)inModel=true;if(!q.visible)vis=false;q=q.parent}if(vis&&!inModel)c++});return[d.userData.n,c]}),dsz:dinos.filter(d=>d.userData.realModel).map(d=>{const b=new T.Box3().setFromObject(d.userData.realModel),z=b.getSize(new T.Vector3());return[d.userData.n,+z.x.toFixed(1),+z.y.toFixed(1),+z.z.toFixed(1),+(d.userData.seatH||0).toFixed(2)]}),t:time,yaw,heading:pl.rotation.y,cam:[cam.position.x,cam.position.z],pl:[pl.position.x,pl.position.z],mounted:!!mounted,hp:typeof playerHP!=='undefined'?playerHP:null,view});
+if(window.__qa&&typeof window.__qa==='object')window.__qa.dump=window.__qaDump;
 function renderer_render(){try{extras()}catch(e){}try{const _d=Math.min(.05,time-(renderer_render.t||time));renderer_render.t=time;v19pre(_d);v19cam(_d);v17(_d);v18(_d);v19post(_d);v20(_d);if(window.__mgTick)try{window.__mgTick(_d)}catch(e){console.warn(e)}}catch(e){console.warn(e)}ren.render(sc,cam)}
 requestAnimationFrame(frame);
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});

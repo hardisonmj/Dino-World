@@ -27,6 +27,9 @@ Tests live in `tests/`. `tests/game.js` has the helpers. Wait on game time (`wai
 ## QA hooks and scene links
 With `?qa` in the URL the game exposes `window.__qa` (state, teleport, set the hour, enter/leave rooms, stick input, world integrity `check()`). Scene links jump straight to a place: `?qa&scene=cabin&hour=10`, `?qa&scene=shop.door&hour=23`, `?qa&scene=village`. Players never see any of this without `?qa`.
 
+Save/load hooks (MIC-83): `__qa.save()` saves now and returns the player snapshot, `__qa.saved()` reads the stored save, `__qa.restored()` says whether the last load put you back where you saved, `__qa.progress()` summarizes stars/eggs/items/quests/time, plus `dive()`, `diving()` and `ride()`.
+
 ## Architecture notes
 - Buildings with `room:{...}` in their definition are "bigger on the inside": an empty shell in the village plus a larger room built east of the map (x > 900). Doors are portals for the player and NPCs. See `buildRoom`.
 - On-foot movement tuning lives in `WALK` / `MOVE` near the main loop.
+- Saves: `persist20()` writes `S` to localStorage (with a backup and checksum). The player's spot lives in `S.w20.pl` (`playerSnap()` / `restorePlayer()`). Riding, diving or swimming are restored as a safe on-foot spot on land. Nothing is saved while `window.__mgActive` is set (mini games).

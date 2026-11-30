@@ -15,7 +15,7 @@ const RINGS = 26, R = 3.4, SPEED = 15, BOOST = 25, TURN = 1.7, CLIMB = 7, LIMIT 
 const GOLD = 6000, SILVER = 3500;
 const INVERT_KEY = 'dinoworld_mg_invert';
 
-let curve = null, rings = [], geysers = [], s = null, borrow = null, chain = 0, best = 0, points = 0, hearts = 3, got = 0, missed = 0,
+let yaw0 = 0, curve = null, rings = [], geysers = [], s = null, borrow = null, chain = 0, best = 0, points = 0, hearts = 3, got = 0, missed = 0,
   boostT = 0, meter = 1, finished = false, crashed = false, hurtT = 0, offs = 0, invert = false, invBtn = null;
 
 function buildCourse(ctx, pts) {
@@ -76,6 +76,7 @@ export default {
     const { DW, T } = ctx;
     chain = best = points = got = missed = 0; hearts = 3; boostT = 0; meter = 1; finished = crashed = false; hurtT = 0; offs = 0;
     try { invert = localStorage.getItem(INVERT_KEY) === '1'; } catch (e) { invert = false; }
+    yaw0 = DW.yaw;
     buildCourse(ctx, COURSES.archipelago);
     buildGeysers(ctx);
 
@@ -174,9 +175,10 @@ export default {
       (left < 20 ? ` · <b style="color:#ff9c7a">${Math.ceil(left)}s</b>` : ''));
   },
 
-  teardown() {
+  teardown(ctx) {
     window.__mgNoMove = 0;
     if (borrow) borrow.giveBack();
+    if (ctx && s) ctx.DW.yaw = yaw0; // Explore camera faces where it did before the round
     borrow = null; s = null; rings = []; geysers = []; curve = null;
     if (invBtn) invBtn.remove(); invBtn = null;
     removeOverlay('mgHurt');

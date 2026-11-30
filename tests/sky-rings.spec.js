@@ -7,6 +7,7 @@ const api = (page, expr, arg) => page.evaluate(([e, arg]) => { const a = __mg.ct
 test('Sky Rings: fly the whole course to results, the pteranodon goes home afterwards', async ({ page }, testInfo) => {
   const errors = await openGame(page, 'mg=sky-rings');
   const save0 = await page.evaluate(() => localStorage.getItem('dinoworld_v2'));
+  const yaw0 = await page.evaluate(() => DW.yaw);
   await page.waitForFunction(() => __mg.state === 'playing', null, { timeout: 60_000 });
   expect(await api(page, 'a.mounted')).toBe(true);
   const rings = await api(page, 'a.rings');
@@ -28,12 +29,13 @@ test('Sky Rings: fly the whole course to results, the pteranodon goes home after
   await expect(page.locator('#mgResults')).toContainText('26 of 26 rings');
   await expect(page.locator('#mgResults')).toContainText('GOLD');
   await shot(page, testInfo, 'results');
+  expect(await page.evaluate(() => localStorage.getItem('dinoworld_v2'))).toBe(save0);
 
   await page.click('#mgOther');
+  expect(await page.evaluate(() => DW.yaw)).toBeCloseTo(yaw0, 3);
   expect(await page.evaluate(() => [window.__mgActive, window.__mgNoMove, !!DW.mounted, !!document.getElementById('mgInvert')])).toEqual([0, 0, false, false]);
   // the borrowed pteranodon is back near its own roost, not left wherever the course ended
   expect(await page.evaluate(() => { const d = DW.dinos.find(d => d.userData.d.fly && !d.userData.baby), u = d.userData; return Math.hypot(d.position.x - u.hx, d.position.z - u.hz); })).toBeLessThan(20);
-  expect(await page.evaluate(() => localStorage.getItem('dinoworld_v2'))).toBe(save0);
   expect(errors).toEqual([]);
 });
 

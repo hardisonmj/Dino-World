@@ -1,7 +1,7 @@
 // Triceratops Rally (MIC-71): you and 5 villager riders start on triceratops at the same line.
 // Every island has a glowing totem. Touch all of them, in any order; first rider to touch them all wins.
 // Floating log bridges link the main island to each outer island: riding along them is fast, swimming is slow.
-import { borrowMount, makeTotem, clearSpot, loadModel, modelCopy, rand, clamp, clock } from '../kit.js';
+import { borrowMount, makeTotem, clearSpot, wildIslands, loadModel, modelCopy, rand, clamp, clock } from '../kit.js';
 
 const RIVALS = [
   { name: 'Marta', color: 0xe46a5a }, { name: 'Wren', color: 0x5aa0e4 }, { name: 'Hazel', color: 0x9b6ad6 },
@@ -17,7 +17,8 @@ let totems = [], bridges = [], riders = [], mine = [], borrow = null, last = nul
 function layout(ctx) {
   const { DW, T, group } = ctx;
   totems = [];
-  DW.isl.forEach((isl, k) => {
+  const wild = wildIslands(DW);
+  wild.forEach((isl, k) => {
     const away = k === 0 ? [0, 14] : null;
     const at = clearSpot(DW, { island: k, rMin: k === 0 ? 0.35 : 0.1, rMax: k === 0 ? 0.75 : 0.55, away, minDist: away ? 22 : 0, r: 1.6 }) || [isl.x, isl.z];
     const t = makeTotem(T, at[0], DW.H(at[0], at[1]), at[1], 0xffffff);
@@ -26,10 +27,10 @@ function layout(ctx) {
   });
   // log bridges from the main island to each outer island
   bridges = [];
-  const main = DW.isl[0];
+  const main = wild[0];
   const logMat = new T.MeshStandardMaterial({ color: 0x8a5a36, roughness: 0.95 });
   const logGeo = new T.CylinderGeometry(0.35, 0.35, 3.4, 8);
-  DW.isl.forEach((isl, k) => {
+  wild.forEach((isl, k) => {
     if (k === 0) return;
     const dx = isl.x - main.x, dz = isl.z - main.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
     const a = [main.x + ux * main.r * 0.86, main.z + uz * main.r * 0.86], b = [isl.x - ux * isl.r * 0.8, isl.z - uz * isl.r * 0.8];

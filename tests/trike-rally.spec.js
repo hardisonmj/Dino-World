@@ -11,7 +11,8 @@ test('Rally: totems on every island, on dry ground; you start on a triceratops; 
   expect(await api(page, 'a.mounted')).toBe(true);
   const totems = await api(page, 'a.totems');
   expect(totems.length).toBe(5);
-  const isl = await page.evaluate(t => t.map(([x, z]) => DW.isl.findIndex(i => Math.hypot(x - i.x, z - i.z) < i.r)), totems);
+  const isl = await page.evaluate(t => t.map(([x, z]) => DW.isl.findIndex(i => !i.home && Math.hypot(x - i.x, z - i.z) < i.r)), totems);
+  expect(isl).not.toContain(-1);
   expect(new Set(isl).size).toBe(5); // one per island
   for (const [x, z] of totems) expect(await page.evaluate(([x, z]) => DW.clear(x, z, 1), [x, z])).toBe(true);
   expect((await api(page, 'a.riders')).length).toBe(5);
@@ -54,7 +55,7 @@ test('Rally: log bridges cross the water to every outer island, and CHARGE has a
   await openGame(page, 'mg=trike-rally');
   await page.waitForFunction(() => __mg.state === 'playing', null, { timeout: 60_000 });
   // halfway between the main island and each outer island is water with logs
-  const ok = await page.evaluate(() => DW.isl.slice(1).map(i => {
+  const ok = await page.evaluate(() => DW.isl.filter(i => !i.home).slice(1).map(i => {
     const x = i.x * 0.62, z = i.z * 0.62;
     return DW.H(x, z) < DW.SEA && __mg.ctx.group.userData.api.onLogs(x, z);
   }));

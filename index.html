@@ -568,8 +568,9 @@ Explorer walking model: CesiumMan by Cesium (CC BY 4.0), from the Khronos glTF S
 If an asset cannot load, the game keeps its built-in dinosaur model.`,'GOT IT',closeP);
 
 // ---------- atmosphere ----------
-let wx='clear',wxT=60,dayClock=40,flash=0,birdT=3;const wxs=['clear','rain','storm','fog'],gray=new T.Color(0x6c7f86),W=new T.Color(0xf2a273),Dc=new T.Color(0x8fc7e8),Nc=new T.Color(0x0d1830),sky=new T.Color();
+let wx='clear',wxT=60,dayClock=40,flash=0,birdT=3;const wxs=['clear','rain','storm','fog'],gray=new T.Color(0x6c7f86),W=new T.Color(0xf2a273),Dc=new T.Color(0x8fc7e8),Nc=new T.Color(0x22406b),sky=new T.Color();
 $('wx').onclick=()=>{wx=wxs[(wxs.indexOf(wx)+1)%4];wxT=150;toast({clear:'☀️ Clear skies',rain:'🌧️ Rain',storm:'⛈️ Thunderstorm',fog:'🌫️ Fog'}[wx])};
+const _moonC=new T.Color(0x9fb8ff),_lantern=new T.PointLight(0xffc98a,0,24,2);_lantern.name="playerLantern";sc.add(_lantern);let _hemiDay=1.4; // daylight-only sky light, before the moon is added (clouds, butterflies)
 function atmos(dt){clouds.forEach(c=>{c.position.x+=c.userData.speed*dt;if(c.position.x>125)c.position.x=-125});dayClock+=dt;const ang=dayClock/360*Math.PI*2,e=Math.sin(ang),dl=clamp(e*1.6+.35,0,1),nt=1-dl,wet=wx==='rain'||wx==='storm';
 wxT-=dt;if(wxT<=0){const r=rnd();wx=r<.55?'clear':r<.78?'rain':r<.9?'storm':'fog';wxT=100+rnd()*100}
 if(wx==='storm'&&Math.random()<.004){flash=.18;setTimeout(()=>nburst(1.8,.35,160),400)}flash=Math.max(0,flash-dt);
@@ -578,6 +579,8 @@ if(wet||wx==='fog')sky.lerp(gray,.7).multiplyScalar(.45+dl*.55);sc.background.co
 sc.fog.near=wx==='fog'?6:wx==='storm'?12:wet?22:45;sc.fog.far=wx==='fog'?42:wx==='storm'?62:wet?80:130;
 const dir=new T.Vector3(Math.cos(ang),Math.max(.12,Math.sin(ang)),.35).normalize();sun.position.copy(pl.position).addScaledVector(dir,70);sun.target.position.copy(pl.position);
 sun.color.set(0xfff0d0).lerp(W,1-clamp(e/.4,0,1));sun.intensity=dl*(wet?.8:wx==='fog'?1.1:2.3)+flash*18;hemi.intensity=.3+dl*(wet?.6:1.1)+flash*5;
+// MIC-34: moonlight and a warm lantern glow around the player, so night reads as night but you can still see.
+{_hemiDay=hemi.intensity;const mk=nt*(wet?.65:1);hemi.intensity+=mk*.85;sun.intensity+=mk*.75;if(mk>.01)sun.color.lerp(_moonC,mk);_lantern.intensity=nt*22;_lantern.position.set(pl.position.x,pl.position.y+3.2,pl.position.z)}
 stars.material.opacity=clamp(nt*1.3-.2,0,1)*(wet?0:1);ff.material.opacity=nt>.5&&!wet?.9:0;
 rain.material.opacity=wet?(wx==='storm'?.6:.35):0;
 if(wet){for(let i=0;i<NR;i++){const o=i*6;rp[o+1]-=dt*24;if(rp[o+1]<0){rp[o]=pl.position.x+(rnd()-.5)*50;rp[o+1]=14+rnd()*8;rp[o+2]=pl.position.z+(rnd()-.5)*50}rp[o+3]=rp[o]+.08;rp[o+4]=rp[o+1]+.6;rp[o+5]=rp[o+2]}rg.attributes.position.needsUpdate=true}
@@ -684,7 +687,7 @@ const MOOD={sleep:'💤',graze:'🌿',drink:'💧',roar:'📢',look:'👀',falle
 function confetti(n){const E=['🎉','⭐','✨','🎊','💖'];for(let i=0;i<n;i++){const e=document.createElement('div');e.textContent=E[i%5];e.style.cssText='position:fixed;z-index:15;pointer-events:none;font-size:'+(16+R()*16)+'px;left:'+(R()*100)+'vw;top:-30px';document.body.appendChild(e);const a=e.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+((R()-.5)*160)+'px,'+(innerHeight*.9)+'px) rotate('+(R()*720)+'deg)',opacity:.1}],{duration:1500+R()*1200,delay:R()*300,easing:'ease-in'});a.onfinish=()=>e.remove()}}
 const _toast=toast;toast=function(s){_toast(s);if(/Egg collected|COMPLETE|quest done|bond level/.test(s))confetti(26);else if(/found!/.test(s))confetti(10)};
 const _panel=panel;panel=function(e,t,m,a,fn){_panel(e,t,m,a,fn);if(/HATCHED|COMPLETE/.test(t))confetti(45)};
-function extras(){const dt=Math.min(.05,time-_lt);_lt=time;if(dt<=0)return;const p=pl.position,k=clamp((hemi.intensity-.3)/1.1,0,1),wet=wx==='rain'||wx==='storm';
+function extras(){const dt=Math.min(.05,time-_lt);_lt=time;if(dt<=0)return;const p=pl.position,k=clamp((_hemiDay-.3)/1.1,0,1),wet=wx==='rain'||wx==='storm';
 _cm.color.setRGB(.2+.8*k,.22+.78*k,.3+.7*k);if(wet)_cm.color.multiplyScalar(.7);
 _cl.forEach(g=>{g.position.x+=g.userData.v*dt;if(g.position.x-p.x>170)g.position.x-=340;if(g.position.x-p.x<-170)g.position.x+=340;if(g.position.z-p.z>170)g.position.z-=340;if(g.position.z-p.z<-170)g.position.z+=340});
 if(window._seaT){_seaT.offset.x+=dt*.012;_seaT.offset.y+=dt*.008}

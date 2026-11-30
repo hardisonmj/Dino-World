@@ -1576,7 +1576,9 @@ if(!_clkT||time-_clkT>.5){_clkT=time;const c=$('clk20');if(c){const h=hour(),ph=
 // ---------- tap-to-move (touch a point, the character walks there) ----------
 const TM={on:false,x:0,z:0,y:0,path:[],npc:null,t0:0,stuck:0,mark:null,doorT:0,lx:0,lz:0};
 const _tp=new T.Vector3();
-function ctrlMode(){return S.ctrl||'both'}
+// MIC-104: tap-to-walk is switched off for now (Michael's call). Flip TAP_WALK to true to bring it back; the code is all still here.
+const TAP_WALK=false;
+function ctrlMode(){return TAP_WALK?(S.ctrl||'both'):'stick'}
 function groundAt(rc){const o=rc.ray.origin,d=rc.ray.direction;const st=.6;let lx=o.x,ly=o.y,lz=o.z;
  for(let s=0;s<300;s++){const px=lx+d.x*st,py=ly+d.y*st,pz=lz+d.z*st;if(py<=GY(px,pz,py)+.05){let a=[lx,ly,lz],b=[px,py,pz];for(let k=0;k<7;k++){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];if(m[1]<=GY(m[0],m[2],m[1])+.05)b=m;else a=m}return{x:b[0],y:GY(b[0],b[2],b[1]),z:b[2]}}lx=px;ly=py;lz=pz}return null}
 function floorOf(x,y,z){for(const b of A20)if(x>b.fr.x0&&x<b.fr.x1&&z>b.fr.z0&&z<b.fr.z1&&y>b.fyMin&&y<b.fyMax)return{b,f:Math.round((y-b.base)/FH20)};return null}
@@ -1608,7 +1610,11 @@ function planLegs(px,pz,anchors){const out=[];let cx=px,cz=pz,cin=!!floorIn(px,p
   if(!q.f||true)out.push({x:q.x,z:q.z,y:q.y||0});cx=q.x;cz=q.z;cin=qin}
  return out}
 function cancelTap(){TM.on=false;TM.path=[];TM.npc=null;if(TM.mark)TM.mark.visible=false}
-function tapMove(e,rc){if(ctrlMode()==='stick'||paused||(DLG&&DLG.style.display==='block'))return false;
+function tapMove(e,rc){if(paused||(DLG&&DLG.style.display==='block'))return false;
+ if(!TAP_WALK){// a tap on a person right next to you still starts the chat; ground taps do nothing
+  const o=rc.ray.origin,d=rc.ray.direction;let best=null,bt=1e9;for(const n of NPCL){if(!n.g.visible)continue;const q=n.g.position,vx=q.x-o.x,vy=q.y+1-o.y,vz=q.z-o.z,t=vx*d.x+vy*d.y+vz*d.z;if(t<0||t>70)continue;if(Math.hypot(vx-d.x*t,vy-d.y*t,vz-d.z*t)<1.1&&t<bt){bt=t;best=n}}
+  if(best&&Math.hypot(best.g.position.x-pl.position.x,best.g.position.z-pl.position.z)<3.4){openDialog(best);return true}return false}
+ if(ctrlMode()==='stick')return false;
  try{if(rc.intersectObjects(dinos,true)[0])return false}catch(_){}
  const o=rc.ray.origin,d=rc.ray.direction;let best=null,bt=1e9;for(const n of NPCL){if(!n.g.visible)continue;const q=n.g.position,vx=q.x-o.x,vy=q.y+1-o.y,vz=q.z-o.z,t=vx*d.x+vy*d.y+vz*d.z;if(t<0||t>70)continue;if(Math.hypot(vx-d.x*t,vy-d.y*t,vz-d.z*t)<1.1&&t<bt){bt=t;best=n}}
  if(best){setDest(best.g.position.x,best.g.position.z,best.g.position.y,best);return true}
@@ -1634,7 +1640,7 @@ function tapSteer(ix,iz,dt){if(!TM.on)return null;
 function tapMarkTick(dt){if(!TM.mark||!TM.on)return;const k=1+.18*Math.sin(time*7);TM.mark.scale.set(k,k,k);TM.mark.position.y=GY(TM.x,TM.z,TM.y+1)+.08;TM.mark.material.opacity=.55+.35*Math.sin(time*7)}
 function ctrlLabel(){return'👆 MOVE: '+({stick:'JOYSTICK ONLY',tap:'TAP TO MOVE',both:'JOYSTICK + TAP'}[ctrlMode()])}
 function applyCtrl(){const j=document.getElementById('joy');if(j)j.style.display=ctrlMode()==='tap'?'none':'';if(ctrlMode()==='stick')cancelTap()}
-function tapInit(){try{const ref=document.getElementById('cHud');if(!ref||!ref.parentNode)return;const b=document.createElement('button');b.className='b';b.id='cCtrl';b.textContent=ctrlLabel();b.onclick=()=>{const o=['both','tap','stick'];S.ctrl=o[(o.indexOf(ctrlMode())+1)%3];b.textContent=ctrlLabel();applyCtrl();save();toast(({both:'Joystick works, and you can also tap the ground to walk there',tap:'Tap the ground to walk there. Tap a person to walk up and talk.',stick:'Joystick only'})[S.ctrl])};ref.parentNode.insertBefore(b,ref.parentNode.firstChild);applyCtrl()}catch(e){}}
+function tapInit(){try{if(!TAP_WALK){applyCtrl();return}const ref=document.getElementById('cHud');if(!ref||!ref.parentNode)return;const b=document.createElement('button');b.className='b';b.id='cCtrl';b.textContent=ctrlLabel();b.onclick=()=>{const o=['both','tap','stick'];S.ctrl=o[(o.indexOf(ctrlMode())+1)%3];b.textContent=ctrlLabel();applyCtrl();save();toast(({both:'Joystick works, and you can also tap the ground to walk there',tap:'Tap the ground to walk there. Tap a person to walk up and talk.',stick:'Joystick only'})[S.ctrl])};ref.parentNode.insertBefore(b,ref.parentNode.firstChild);applyCtrl()}catch(e){}}
 // ---------- initialisation ----------
 function evictFromPads(){const mv=o=>{const p=o.position;if(!inBldg(p.x,p.z,1.2))return;for(let r=2;r<30;r+=1.5)for(let a=0;a<12;a++){const x=p.x+Math.cos(a/12*6.283)*r,z=p.z+Math.sin(a/12*6.283)*r;if(!inBldg(x,z,1.5)&&H(x,z)>.5&&!OB.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+1)){p.x=x;p.z=z;p.y=H(x,z);return}}};
 try{eggs.forEach(mv)}catch(e){}dinos.forEach(mv);villagers.forEach(mv)}

@@ -132,7 +132,7 @@ export function createUI(handlers) {
     showPicker(on) { if (on) renderGrid(); show(pick, on); },
     showGameChrome(on, actionLabel) {
       show(hud, on); show(quit, on);
-      act.textContent = actionLabel || ''; show(act, on && !!actionLabel);
+      act.textContent = actionLabel || ''; act.style.opacity = 1; show(act, on && !!actionLabel);
       document.body.classList.toggle('mg-on', !!on);
     },
     setTimer(text) { hud.querySelector('.tm').textContent = text; },

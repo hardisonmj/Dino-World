@@ -348,7 +348,7 @@ g.userData={n,d,legs:[],tails:[],bg,hd,by,s,baby:0,wings,hx:x,hz:z,isl:isl.findI
 function flyAI(g,u,dt,pd){const p=g.position,gh=Math.max(H(p.x,p.z),SEA);
 if(g===mounted)u.st='fly';else{u.t-=dt;if(u.st==='perch'){if(u.t<=0){u.st='fly';u.t=14+rnd()*8;u.ca=rnd()*6}}else if(u.st==='fly'&&u.t<=0)u.st='land'}
 const fl=u.st!=='perch';
-if(fl){p.y+=((u.st==='land'?gh:gh+6+Math.sin(time+u.ph)*.8)-p.y)*Math.min(1,dt*1.4);
+if(fl){if(!(g===mounted&&window.__mgNoMove))p.y+=((u.st==='land'?gh:gh+6+Math.sin(time+u.ph)*.8)-p.y)*Math.min(1,dt*1.4);
 if(g!==mounted){let tx,tz,sp=6;if(u.st==='fly'){u.ca+=dt*.35;tx=u.hx+Math.cos(u.ca)*9;tz=u.hz+Math.sin(u.ca)*9}else{tx=u.hx;tz=u.hz;sp=4}
 const dx=tx-p.x,dz=tz-p.z,k=Math.hypot(dx,dz);if(k>.3){p.x+=dx/k*sp*dt;p.z+=dz/k*sp*dt;g.rotation.y+=((((Math.atan2(dx,dz)-Math.PI/2-g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*2.5))}
 if(u.st==='land'&&k<1.2&&p.y-gh<.5){u.st='perch';u.t=6+rnd()*8}}}
@@ -612,7 +612,7 @@ let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.04,(now-last)/1000);last=now;if(paused)return;time+=dt;atmos(dt);
 smv.x+=(IN.x-smv.x)*Math.min(1,dt*(Math.hypot(IN.x,IN.z)>.05?7:12));smv.z+=(IN.z-smv.z)*Math.min(1,dt*(Math.hypot(IN.x,IN.z)>.05?7:12));let mx=smv.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mz=smv.z+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(mx,mz),p=pl.position,_fi=(frame.mx=mx,frame.mz=mz,frame.len=len),_bk=view==='third'&&!TM.on&&!mounted&&mz>.35&&Math.abs(mx)<mz*.6,gh=H(p.x,p.z),depth=SEA-gh,swim=depth>.9,wade=!swim&&depth>.25;
 if(len>.6)hold+=dt;else hold=Math.max(0,hold-dt*2);rm=(sprintLock?MOVE.run:1+clamp((hold-2)/1,0,1)*(MOVE.run-1));if(exhausted)rm=1;if(hold>3&&!ranT){ranT=1;toast('🏃 Running!')}
-if(len>.08){if(len>1){mx/=len;mz/=len}const wxd=mx*Math.cos(yaw)+mz*Math.sin(yaw),wzd=-mx*Math.sin(yaw)+mz*Math.cos(yaw),sp=(_bk?.6:1)*walkSp()*(swim?.55:wade?.72:1)*(swim?1:rm)*clamp(1-(H(p.x+wxd,p.z+wzd)-gh)*.4,.55,1.2);if(mounted){const m=mounted,mu=m.userData,s2=(mu.rv=(mu.rv||0)+((4+mu.d.w*2.2)*rm*waterK(m)-(mu.rv||0))*Math.min(1,dt*(3.2/Math.max(.8,mu.s)))),nx=m.position.x+wxd*s2*dt,nz=m.position.z+wzd*s2*dt;{m.position.x=clamp(nx,-115,115);m.position.z=clamp(nz,-115,115);if(!mu.d.fly){collide(m.position,.9*mu.s);boxCollide(m.position,.9*mu.s)}}m.rotation.y+=((((Math.atan2(wxd,wzd)-Math.PI/2-m.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*(7-2.8*clamp((mu.s-.8)/.5,0,1))));mu.rs=s2}else{if(p.x>ROOMX){p.x+=wxd*sp*dt;p.z+=wzd*sp*dt}else{p.x=clamp(p.x+wxd*sp*dt,-115,115);p.z=clamp(p.z+wzd*sp*dt,-115,115)}collide(p,.5);boxCollide(p,.42)}
+if(len>.08&&!window.__mgNoMove){if(len>1){mx/=len;mz/=len}const wxd=mx*Math.cos(yaw)+mz*Math.sin(yaw),wzd=-mx*Math.sin(yaw)+mz*Math.cos(yaw),sp=(_bk?.6:1)*walkSp()*(swim?.55:wade?.72:1)*(swim?1:rm)*clamp(1-(H(p.x+wxd,p.z+wzd)-gh)*.4,.55,1.2);if(mounted){const m=mounted,mu=m.userData,s2=(mu.rv=(mu.rv||0)+((4+mu.d.w*2.2)*rm*waterK(m)-(mu.rv||0))*Math.min(1,dt*(3.2/Math.max(.8,mu.s)))),nx=m.position.x+wxd*s2*dt,nz=m.position.z+wzd*s2*dt;{m.position.x=clamp(nx,-115,115);m.position.z=clamp(nz,-115,115);if(!mu.d.fly){collide(m.position,.9*mu.s);boxCollide(m.position,.9*mu.s)}}m.rotation.y+=((((Math.atan2(wxd,wzd)-Math.PI/2-m.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*(7-2.8*clamp((mu.s-.8)/.5,0,1))));mu.rs=s2}else{if(p.x>ROOMX){p.x+=wxd*sp*dt;p.z+=wzd*sp*dt}else{p.x=clamp(p.x+wxd*sp*dt,-115,115);p.z=clamp(p.z+wzd*sp*dt,-115,115)}collide(p,.5);boxCollide(p,.42)}
 const des=Math.atan2(wxd,wzd),_td=((((des-pl.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*10)),_tc=view!=='third'?9:(TM.on?MOVE.tapTurn:MOVE.turn)*dt;if(!_bk)pl.rotation.y+=clamp(_td,-_tc,_tc);const sw=Math.sin(time*(swim?6:7*rm))*(swim?.4:.55),u=pl.userData;u.legs.forEach((l,i)=>l.rotation.x=i?-sw:sw);u.arms.forEach((a,i)=>a.rotation.x=(i?sw:-sw)*.7);
 stepT-=dt;if(stepT<=0&&!jumping&&!swim){stepT=.46;nburst(.07,wade?.09:.05,wade?1100:(gh<.3?950:gh>3?2200:(wx==='rain'||wx==='storm')?600:320))}}
 else{hold=0;rm=1;ranT=0;const u=pl.userData;u.legs.forEach(l=>l.rotation.x*=.75);u.arms.forEach(a=>a.rotation.x*=.75)}
@@ -1727,7 +1727,10 @@ function progRestore(str){let o;try{o=JSON.parse(str)}catch(e){return false}cons
  for(const k of PROG)if(k in o)put(S,k,o[k]);if(o._disc)put(WS,'disc',o._disc);caveDiscovered=!!S.caveDiscovered;for(const d of dinos)d.userData._jw=null;_jT=0;try{hud()}catch(e){}return true}
 window.DW={progSnap,progRestore,T,sc,cam,ren,pl,dinos,isl,H,SEA,SP,IN,keys,toast,blip,audio,mount,dismount,save,skipTitle:_skipTitle,welcome:_welcome,
  get time(){return time},get mounted(){return mounted},get yaw(){return yaw},get paused(){return paused},set paused(v){paused=!!v},
- cancelTap(){try{TM.on=false;TM.path=[]}catch(e){}},closePanel(){try{closeP()}catch(e){}}};
+ cancelTap(){try{TM.on=false;TM.path=[]}catch(e){}},closePanel(){try{closeP()}catch(e){}},
+ // Mini Games Pack (MIC-71/72/73): a spot is clear when it is dry land, off the building pads and outside every tree/rock collider.
+ clear(x,z,r=1){if(!(H(x,z)>.5)||inPad(x,z,r+1))return false;for(const o of OB)if(Math.hypot(x-o.x,z-o.z)<o.r+r)return false;return true},
+ obstacles:()=>OB.map(o=>({x:o.x,z:o.z,r:o.r})),set yaw(v){yaw=+v||0}};
 })();
 </script>
 <script type="module" src="./src/minigames/index.js"></script>

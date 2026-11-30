@@ -1716,7 +1716,8 @@ requestAnimationFrame(frame);
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
 try{const ic=document.createElement('canvas');ic.width=ic.height=180;const x=ic.getContext('2d');x.fillStyle='#8fc7e8';x.fillRect(0,0,180,180);x.font='110px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🦖',90,98);$('ati').href=ic.toDataURL('image/png')}catch(e){}
 document.addEventListener('gesturestart',e=>e.preventDefault());
-const _welcome=()=>{if(!S.welcomed)setTimeout(()=>panel('🦖','WELCOME TO DINO WORLD!','Explore the islands, discover dinosaurs, and make friends. Pet, feed, ride, and watch each dinosaur move in its own way!','LET’S GO!',()=>{S.welcomed=1;save();closeP()}),500)};
+// MIC-91: the welcome counts as seen the moment it shows, however it's closed (LET'S GO, Close or tapping the shade).
+const _welcome=()=>{if(!S.welcomed)setTimeout(()=>{if(S.welcomed)return;S.welcomed=1;save();panel('🦖','WELCOME TO DINO WORLD!','Explore the islands, discover dinosaurs, and make friends. Pet, feed, ride, and watch each dinosaur move in its own way!','LET’S GO!',()=>closeP())},500)};
 // MIC-70: the title screen (src/minigames) shows first. ?qa or ?mode=explore skip it (add &title to test it); ?mg=<id> starts a mini game directly.
 const _skipTitle=/[?&](qa|mode=explore)\b/.test(location.search)&&!/[?&](title|mg=)/.test(location.search);if(_skipTitle)_welcome();
 // MIC-70: the one bridge mini games use. Read-only handles plus a few actions; nothing else reaches into this closure.

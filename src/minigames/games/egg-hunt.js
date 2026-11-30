@@ -76,18 +76,23 @@ function spawn(ctx) {
   prize.position.set(target.x, DW.H(target.x, target.z), target.z);
   prize.rotation.y = Math.random() * Math.PI * 2;
   group.add(prize);
-  sniffUsed = false; scurries = 0; run = null;
+  sniffUsed = false; scurries = 0; run = null; stayT = 0;
   ctx.setAction('SNIFF', true);
 }
 
-// The baby dino hops to a new hiding spot, away from you.
+// The baby dino hops to a new hiding spot, away from you. Prefers running straight away; near a shore it
+// takes any safe spot that leaves it further from you. If there's truly nowhere to go it stays put for a moment.
+let stayT = 0;
 function scurry(ctx) {
   const { DW } = ctx, p = ctx.rig().position;
-  for (let t = 0; t < 60; t++) {
-    const a = Math.atan2(target.x - p.x, target.z - p.z) + rand(-1, 1), d = rand(14, 22);
+  const away = Math.atan2(target.x - p.x, target.z - p.z);
+  for (let t = 0; t < 90; t++) {
+    const spread = t < 30 ? 1 : t < 60 ? 2 : Math.PI, a = away + rand(-spread, spread), d = rand(12, 22);
     const x = target.x + Math.sin(a) * d, z = target.z + Math.cos(a) * d;
-    if (DW.clear(x, z, 1.2)) { run = { x, z }; scurries++; ctx.chime('bad'); ctx.DW.toast('🦖 Eek! The baby dino scurried off!'); return; }
+    if (Math.hypot(x - p.x, z - p.z) < 10 || !DW.clear(x, z, 1.2)) continue;
+    run = { x, z }; scurries++; ctx.chime('bad'); DW.toast('🦖 Eek! The baby dino scurried off!'); return;
   }
+  stayT = 1.5;
 }
 
 function sniff(ctx) {
@@ -118,7 +123,7 @@ export default {
     overlay(GLOW, 'transition:box-shadow .15s linear');
     ctx.hud(`🥚 Round 1/${ROUNDS} · Find the hidden egg`);
     // for tests and UAT
-    ctx.group.userData.api = { get target() { return target && [target.x, target.z]; }, get round() { return round; }, get sniffUsed() { return sniffUsed; }, heat: () => heatAt(dist(ctx)), sniff: () => sniff(ctx) };
+    ctx.group.userData.api = { get target() { return target && [target.x, target.z]; }, get round() { return round; }, get sniffUsed() { return sniffUsed; }, get running() { return !!run; }, get scurries() { return scurries; }, heat: () => heatAt(dist(ctx)), sniff: () => sniff(ctx) };
   },
 
   action(ctx) { sniff(ctx); },
@@ -159,7 +164,8 @@ export default {
       spawn(ctx);
       return;
     }
-    if (round === 3 && !run && scurries < 3 && d < SPOOK) scurry(ctx);
+    stayT -= dt;
+    if (round === 3 && !run && scurries < 3 && d < SPOOK && stayT <= 0) scurry(ctx);
 
     // heartbeat: faster when hotter; the glow throbs in size on each beat so it reads with sound off
     beatT -= dt; pulse = Math.max(0, pulse - dt * 3);

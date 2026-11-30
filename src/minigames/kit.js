@@ -6,18 +6,21 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 export const clock = s => { const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); };
 
-// Which island a point is on (or nearest to).
+// Mini games happen on the wild islands only: never on the player's own Home Island (MIC-84 marks it `home`).
+export const wildIslands = DW => DW.isl.filter(i => !i.home);
+
+// Which wild island a point is on (or nearest to). Returns an index into wildIslands(DW).
 export function islandAt(DW, x, z) {
   let best = 0, bd = Infinity;
-  DW.isl.forEach((i, k) => { const d = Math.hypot(x - i.x, z - i.z) - i.r; if (d < bd) { bd = d; best = k; } });
+  wildIslands(DW).forEach((i, k) => { const d = Math.hypot(x - i.x, z - i.z) - i.r; if (d < bd) { bd = d; best = k; } });
   return best;
 }
 
-// A random clear spot on dry land. opts: { island, rMin, rMax, away:[x,z], minDist, r }
+// A random clear spot on dry land on a wild island. opts: { island (index into wildIslands), rMin, rMax, away:[x,z], minDist, r }
 export function clearSpot(DW, opts = {}) {
   const { rMin = 0.1, rMax = 0.8, minDist = 0, r = 1 } = opts;
   for (let t = 0; t < 400; t++) {
-    const i = opts.island != null ? DW.isl[opts.island] : pickIsland(DW);
+    const i = opts.island != null ? wildIslands(DW)[opts.island] : pickIsland(DW);
     const a = Math.random() * Math.PI * 2, d = i.r * rand(rMin, rMax);
     const x = i.x + Math.cos(a) * d, z = i.z + Math.sin(a) * d;
     if (!DW.clear(x, z, r)) continue;
@@ -28,10 +31,10 @@ export function clearSpot(DW, opts = {}) {
 }
 // Bigger islands get picked more often (by area).
 function pickIsland(DW) {
-  const w = DW.isl.map(i => i.r * i.r), tot = w.reduce((a, b) => a + b, 0);
+  const wild = wildIslands(DW), w = wild.map(i => i.r * i.r), tot = w.reduce((a, b) => a + b, 0);
   let k = Math.random() * tot;
-  for (let n = 0; n < w.length; n++) { k -= w[n]; if (k <= 0) return DW.isl[n]; }
-  return DW.isl[0];
+  for (let n = 0; n < w.length; n++) { k -= w[n]; if (k <= 0) return wild[n]; }
+  return wild[0];
 }
 
 // A glowing totem: wooden pole, spinning gem, tall light beam you can spot from far away.

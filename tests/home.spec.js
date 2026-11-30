@@ -102,3 +102,37 @@ test('the existing islands are unchanged and the world check still passes', asyn
   expect(c.ok, c.problems.join('\n')).toBe(true);
   expect(c.rooms).toContain('home');
 });
+
+// MIC-107: a stray that can't walk off (water in the way) still leaves, even with the player standing right there.
+test('a wild dino stuck at the home shore next to you is still sent back', async ({ page }) => {
+  await openGame(page);
+  await qa(page, 'travel', 'HOME ISLAND');
+  const { boat } = await qa(page, 'home');
+  await qa(page, 'tp', { x: boat.x - 3, z: boat.z + 3 });
+  await page.evaluate(b => {
+    const d = DW.dinos.find(x => !x.userData.baby && !x.userData.d.fly);
+    d.position.set(b.x - 1, DW.H(b.x - 1, b.z + 1), b.z + 1);
+  }, boat);
+  expect((await qa(page, 'home')).wild).toBeGreaterThan(0);
+  await waitGame(page, 10);
+  expect((await qa(page, 'home')).wild).toBe(0);
+});
+
+// MIC-108: a real touch tap on HOME ISLAND opens the travel box and it stays open (the tap's follow-up click used to close it).
+test('tapping HOME ISLAND on the big map with a finger opens the travel box and travels home', async ({ page }) => {
+  await openGame(page);
+  await waitGame(page, 1);
+  await page.locator('#mm').tap();
+  await expect(page.locator('#fmap')).toBeVisible();
+  const at = await page.evaluate(() => {
+    const r = document.getElementById('fmc').getBoundingClientRect(), s = __qa.state(), h = __qa.home().island, k = 640 / 260 * 1.4;
+    return { x: r.left + (320 + (h.x - s.x) * k) * r.width / 640, y: r.top + (320 + (h.z - s.z) * k + 4) * r.height / 640 };
+  });
+  await page.touchscreen.tap(at.x, at.y);
+  await page.waitForTimeout(700);
+  await expect(page.locator('#panel')).toBeVisible();
+  await expect(page.locator('#pm')).toContainText('HOME ISLAND');
+  await page.click('#pa');
+  await waitGame(page, 0.5);
+  expect((await qa(page, 'home')).onHome).toBe(true);
+});

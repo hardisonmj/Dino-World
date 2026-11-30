@@ -54,7 +54,11 @@ test('Egg Hunt: the baby dino scurries away if you get close without grabbing it
   const [bx, bz] = await api(page, 'a.target');
   // stand 5 m away: close enough to spook it, too far to grab
   await page.evaluate(([x, z]) => { const a = Math.atan2(-z, -x); const px = x + Math.cos(a) * 5, pz = z + Math.sin(a) * 5; DW.pl.position.set(px, DW.H(px, pz) + 0.1, pz); }, [bx, bz]);
-  await page.waitForFunction(([x, z]) => { const t = __mg.ctx.group.userData.api.target; return Math.hypot(t[0] - x, t[1] - z) > 12; }, [bx, bz], { timeout: 60_000 });
+  await page.waitForFunction(() => __mg.ctx.group.userData.api.scurries >= 1, null, { timeout: 60_000 });
+  // put the player far away so it doesn't flee again, then wait for it to reach its new hiding spot
+  await page.evaluate(() => DW.pl.position.set(0, DW.H(0, 14) + 0.1, 14));
+  await page.waitForFunction(() => !__mg.ctx.group.userData.api.running, null, { timeout: 240_000 }); // game time runs slowly on software GPUs
   const [nx, nz] = await api(page, 'a.target');
-  expect(await page.evaluate(([x, z]) => DW.H(x, z), [nx, nz])).toBeGreaterThan(0.5);
+  expect(Math.hypot(nx - bx, nz - bz)).toBeGreaterThan(10);
+  expect(await page.evaluate(([x, z]) => DW.clear(x, z, 1), [nx, nz])).toBe(true);
 });

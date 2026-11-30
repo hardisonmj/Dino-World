@@ -87,12 +87,12 @@ html,body{background:#102a30;font-family:Inter,ui-sans-serif,system-ui,-apple-sy
 const $=i=>document.getElementById(i),T=THREE,clamp=T.MathUtils.clamp;
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const KEY='dinoworld_v2';let S={eggs:0,stars:0,found:[],babies:[],built:[],bond:{},visited:['EMERALD FOREST'],welcomed:0,muted:0};
-try{Object.assign(S,loadSave20())}catch(e){}
+let FRESH=false;try{const _ld=loadSave20();FRESH=!Object.keys(_ld).length;Object.assign(S,_ld)}catch(e){}
 S.questClaimed=S.questClaimed||[];S.habitats=S.habitats||[];S.underwater=S.underwater||[];S.outfit=S.outfit||{shirt:0x2674b9,skin:0xd99a68,hat:0};S.companionIndex=S.companionIndex??0;S.companionStay=false;S.companionHome=S.companionHome||null;const save=()=>{try{if(window.__w20)persist20();else localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const hud=()=>{$('eggs').textContent=S.eggs;$('stars').textContent=S.stars;$('dinos').textContent=S.babies.length;const p=Math.min(100,Math.round((S.found.length+S.visited.length+(S.items||[]).length)/37*100));$('pct').textContent=p+'%';$('barI').style.width=p+'%'};hud();
 function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',1900)}
-let panelFn=null;function panel(e,t,m,a,fn){$('pc').textContent='Close';$('pc').onclick=closeP;$('pe').textContent=e;$('pt').textContent=t;$('pm').textContent=m;$('pa').textContent=a;$('pa').style.display=a?'':'none';$('shade').style.display='block';$('panel').style.display='block';panelFn=fn}
-const closeP=()=>{$('shade').style.display=$('panel').style.display='none';panelFn=null;$('pc').textContent='Close';$('pc').onclick=closeP};$('pc').onclick=$('shade').onclick=closeP;$('pa').onclick=()=>{if(panelFn)panelFn();else closeP()};
+let panelFn=null;function panel(e,t,m,a,fn){panel._t=performance.now();$('pc').textContent='Close';$('pc').onclick=closeP;$('pe').textContent=e;$('pt').textContent=t;$('pm').textContent=m;$('pa').textContent=a;$('pa').style.display=a?'':'none';$('shade').style.display='block';$('panel').style.display='block';panelFn=fn}
+const closeP=()=>{$('shade').style.display=$('panel').style.display='none';panelFn=null;$('pc').textContent='Close';$('pc').onclick=closeP};$('pc').onclick=closeP;$('shade').onclick=()=>{if(performance.now()-(panel._t||0)<450)return;closeP()};$('pa').onclick=()=>{if(panelFn)panelFn();else closeP()};
 
 // ---------- scene ----------
 const sc=new T.Scene();sc.background=new T.Color(0x8fc7e8);sc.fog=new T.Fog(0x8fc7e8,45,130);
@@ -102,9 +102,14 @@ const hemi=new T.HemisphereLight(0xc9e5ff,0x263b25,1.35);sc.add(hemi);const _hem
 const sun=new T.DirectionalLight(0xffe6c2,3.0);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.035;const sh=sun.shadow.camera;sh.left=sh.bottom=-30;sh.right=sh.top=30;sh.far=160;sun.shadow.bias=-.0005;sc.add(sun,sun.target);
 const M=(c,r=.9)=>new T.MeshStandardMaterial({color:c,roughness:r});
 const SEA=-.2,SG=new T.SphereGeometry(1,14,10),clouds=[];
-const isl=[{x:0,z:0,r:34,n:'EMERALD FOREST',main:1,c:0x3f6e36},{x:72,z:0,r:17,n:'FOSSIL ISLAND',c:0x829b62},{x:-72,z:0,r:17,n:'CRYSTAL ISLAND',c:0x6f9a9f},{x:0,z:-78,r:18,n:'VOLCANO ISLAND',c:0x9d755c},{x:0,z:82,r:22,n:'FROSTFALL ISLAND',c:0xe3edf2}];
+const isl=[{x:0,z:0,r:34,n:'EMERALD FOREST',main:1,c:0x3f6e36},{x:72,z:0,r:17,n:'FOSSIL ISLAND',c:0x829b62},{x:-72,z:0,r:17,n:'CRYSTAL ISLAND',c:0x6f9a9f},{x:0,z:-78,r:18,n:'VOLCANO ISLAND',c:0x9d755c},{x:0,z:82,r:22,n:'FROSTFALL ISLAND',c:0xe3edf2},{x:-68,z:68,r:28,n:'HOME ISLAND',home:1,c:0x5f8a3e}];
+// MIC-84: the home island is last in the list so every older island keeps its index; WILD = everything but home.
+const WILD=isl.filter(i=>!i.home),HOME=isl.find(i=>i.home);
+// Home decoration draws from its own seed so the existing islands' trees, rocks and eggs don't move.
+function islSeeded(fn){isl.forEach((i,k)=>{if(!i.home)return fn(i,k);const s0=seed;seed=424242;fn(i,k);seed=s0})}
 const creekX=z=>Math.sin(z*.12)*5;
 const PADS=[[-21.6,7.4,6.1,6.7,1,4.5],[-10.1,7.8,4.9,4.4,1.15,4.5],[-22.5,-5.4,4.7,3.8,1,4.5],[-10.3,17.8,6.2,5.2,1.5,4.5],[5.9,-9.2,4.4,3.9,1,4.5],[17.6,5,8.2,7.8,1.64,4.5]];const MEADOWS=[[0,-2,12],[-9,-21,10],[15,-17,9],[-33,14,10],[28,19,9],[-4,28,9]];function inMeadow(x,z){for(const q of MEADOWS)if(Math.hypot(x-q[0],z-q[1])<q[2])return true;return false}const CORR=[[-23.3,9.9,-17,11.2],[-9.3,12.4,-4,13],[-9.3,12.4,-11.3,13.2],[-23.4,-2.1,-16,2],[-11.3,13.2,-4,13],[-11.3,13.2,-17,11.2],[5.9,-5,-3,4],[17.6,11.8,10,12.4],[-4,13,-3,4],[-4,13,2,13.2],[-17,11.2,-16,2],[10,12.4,2,13.2]];function inCorr(x,z,w){for(const q of CORR){const dx=q[2]-q[0],dz=q[3]-q[1],l2=dx*dx+dz*dz||1;let t=((x-q[0])*dx+(z-q[1])*dz)/l2;t=t<0?0:t>1?1:t;if(Math.hypot(x-(q[0]+dx*t),z-(q[1]+dz*t))<w)return true}return false}function inPad(x,z,m){for(const q of PADS)if(Math.abs(x-q[0])<q[2]+m&&Math.abs(z-q[1])<q[3]+m)return true;return false}
+PADS.push([-69.1,70.4,4.9,4.0,1.2,5]);
 const ROOMX=900,ROOMY=1.1;function H(x,z){if(x>ROOMX)return ROOMY;let b=-3;for(const i of isl){const dx=x-i.x,dz=z-i.z,d=Math.hypot(dx,dz);if(d>i.r*1.15)continue;const e=Math.max(0,(d-i.r*.76)/(i.r*.24));let h=1.3-e*e*3.6+(Math.sin(dx*.2+1)*Math.cos(dz*.17)*.6+Math.sin(dx*.08+dz*.1)*.8)*Math.min(1,d/6)*(1-e);if(i.main){const w=Math.abs(dx-creekX(dz));if(w<2.6)h-=(1-w/2.6)*2;const l=Math.hypot(dx+13,dz+8);if(l<4.5)h-=(1-l/4.5)*2.6}b=Math.max(b,h)}for(const q of PADS){const dx=Math.max(0,Math.abs(x-q[0])-q[2]),dz=Math.max(0,Math.abs(z-q[1])-q[3]),d=Math.hypot(dx,dz);if(d<q[5]){const t=1-d/q[5],k=t*t*(3-2*t);b=b+(q[4]-b)*k}}return b}
 const lands=[];const c1=new T.Color(),c2=new T.Color(0x7da24f);
 isl.forEach(i=>{const Z=i.r*2+8,n=Math.round(Z*1.5),g=new T.PlaneGeometry(Z,Z,n,n);g.rotateX(-Math.PI/2);const p=g.attributes.position,cl=new Float32Array(p.count*3);
@@ -119,7 +124,7 @@ const OB=[],D=new T.Object3D(),cc=new T.Color();
 function inst(geo,m,a,shadow){const im=new T.InstancedMesh(geo,m,a.length);a.forEach((o,k)=>{D.position.set(o.x,o.y,o.z);D.rotation.set(0,o.ry||0,0);D.scale.set(o.sx||o.s,o.sy||o.s,o.sx||o.s);D.updateMatrix();im.setMatrixAt(k,D.matrix);if(o.c!==undefined)im.setColorAt(k,cc.set(o.c))});im.castShadow=!!shadow;im.frustumCulled=false;sc.add(im)}
 const tr=[],cr=[],rk=[],gr=[],fl=[];const leaf=[0x254d36,0x2f5d3a,0x3d6b3f,0x4b7a45],fc=[0xe5c36b,0xd9534f,0x9b7fc4,0xffffff];
 function spot(i,rmin,rmax){for(let t=0;t<12;t++){const a=rnd()*6.283,r=i.r*(rmin+rnd()*(rmax-rmin)),x=i.x+Math.cos(a)*r,z=i.z+Math.sin(a)*r,h=H(x,z);if(inPad(x,z,5.2))continue;if(h>.5&&!(i.main&&(Math.abs(x-creekX(z))<3.3||Math.hypot(x+13,z+8)<6||Math.hypot(x,z-13)<5)))return[x,z,h]}return null}
-isl.forEach(i=>{const nt=i.n==='FROSTFALL ISLAND'?0:i.main?95:14,nr=i.n==='FROSTFALL ISLAND'?10:i.main?40:6,ng=i.n==='FROSTFALL ISLAND'?0:i.main?420:50,nf=i.n==='FROSTFALL ISLAND'?0:i.main?110:12;
+islSeeded(i=>{const nt=i.home?60:i.n==='FROSTFALL ISLAND'?0:i.main?95:14,nr=i.home?14:i.n==='FROSTFALL ISLAND'?10:i.main?40:6,ng=i.home?200:i.n==='FROSTFALL ISLAND'?0:i.main?420:50,nf=i.home?50:i.n==='FROSTFALL ISLAND'?0:i.main?110:12;
 for(let k=0;k<nt;k++){const p=spot(i,.22,.92);if(!p)continue;const s=.8+rnd()*.7;if(k%5>1||inMeadow(p[0],p[1])||inCorr(p[0],p[1],2.8))continue;tr.push({x:p[0],y:p[2]+1.6*s,z:p[1],s});cr.push({x:p[0],y:p[2]+3.6*s,z:p[1],sx:1.7*s,sy:1.4*s,c:leaf[k%4]});cr.push({x:p[0]+.3*s,y:p[2]+4.7*s,z:p[1],sx:1.1*s,sy:1*s,c:leaf[(k+1)%4]});OB.push({x:p[0],z:p[1],r:.6*s})}
 for(let k=0;k<nr;k++){const p=spot(i,.1,.95);if(!p)continue;const s=.6+rnd()*1.1;if(k%5>1||inMeadow(p[0],p[1])||inCorr(p[0],p[1],2.6))continue;rk.push({x:p[0],y:p[2]+.2*s,z:p[1],sx:s,sy:s*.6,ry:rnd()*6,c:0x6d7673+((rnd()*30)|0)*0x010101});OB.push({x:p[0],z:p[1],r:.85*s})}
 for(let k=0;k<ng;k++){const p=spot(i,.05,.95);if(p)gr.push({x:p[0],y:p[2]+.3,z:p[1],sx:.8+rnd()*.5,sy:.7+rnd()*.7,c:k%3?0x66884b:0x254d36})}
@@ -130,7 +135,7 @@ inst(new T.SphereGeometry(1,18,14),new T.MeshStandardMaterial({color:0xffffff,ro
 inst(new T.DodecahedronGeometry(1,1),new T.MeshStandardMaterial({color:0xffffff,roughness:.96}),rk,1);
 inst(new T.ConeGeometry(.12,.8,7),M(0xffffff),gr);inst(new T.SphereGeometry(.17,12,9),M(0xffffff),fl);
 // Understory foliage and fern-like plants add depth at ground level.
-const understory=[];isl.forEach(i=>{const count=i.main?240:42;for(let k=0;k<count;k++){const q=spot(i,.12,.88);if(q&&k%5<3&&!inMeadow(q[0],q[1]))understory.push({x:q[0],y:q[2]+.22,z:q[1],sx:.45+rnd()*.65,sy:.25+rnd()*.45,c:[0x294f31,0x38663b,0x527a43,0x718b4b][k%4],ry:rnd()*6.28})}});
+const understory=[];islSeeded(i=>{const count=i.main?240:i.home?100:42;for(let k=0;k<count;k++){const q=spot(i,.12,.88);if(q&&k%5<3&&!inMeadow(q[0],q[1]))understory.push({x:q[0],y:q[2]+.22,z:q[1],sx:.45+rnd()*.65,sy:.25+rnd()*.45,c:[0x294f31,0x38663b,0x527a43,0x718b4b][k%4],ry:rnd()*6.28})}});
 inst(new T.SphereGeometry(1,12,9),new T.MeshStandardMaterial({color:0xffffff,roughness:1}),understory,0);
 // VERSION 14 — Frostfall alpine frontier, pine forest and discoverable crystal cave.
 const frostTrees=[];for(let i=0;i<34;i++){const a=rnd()*Math.PI*2,r=4+rnd()*16,x=Math.cos(a)*r,z=82+Math.sin(a)*r,h=H(x,z);if(h<.1)continue;const g=new T.Group(),trunk=new T.Mesh(new T.CylinderGeometry(.18,.32,2.2,7),M(0x594735));trunk.position.y=1.1;g.add(trunk);for(let j=0;j<4;j++){const cone=new T.Mesh(new T.ConeGeometry(1.25-j*.2,2.1,7),M(j%2?0x31534d:0x3e6259));cone.position.y=2+j*.85;g.add(cone)}const cap=new T.Mesh(new T.ConeGeometry(1.18,1.1,7),M(0xe9f1f3));cap.position.y=4.3;g.add(cap);g.position.set(x,h,z);g.scale.setScalar(.8+rnd()*.65);g.traverse(o=>{if(o.isMesh)o.castShadow=true});sc.add(g);frostTrees.push(g)}
@@ -139,7 +144,7 @@ const cave=new T.Group(),caveRock=M(0x53636a),caveDark=M(0x101b25),caveGlow=new 
 const snowCount=420,snowPos=new Float32Array(snowCount*3),snowGeo=new T.BufferGeometry();for(let i=0;i<snowCount;i++)snowPos.set([(rnd()-.5)*44, rnd()*22,82+(rnd()-.5)*44],i*3);snowGeo.setAttribute('position',new T.BufferAttribute(snowPos,3));const snowFx=new T.Points(snowGeo,new T.PointsMaterial({color:0xf2fbff,size:.12,transparent:true,opacity:.82,depthWrite:false}));snowFx.frustumCulled=false;sc.add(snowFx);
 // Tall, sculpted fern fronds around clearings and paths.
 const fernMat=[0x315f39,0x477a43,0x5c874b].map(c=>new T.MeshStandardMaterial({color:c,roughness:.92,side:T.DoubleSide}));
-for(let k=0;k<95;k++){const i=isl[k%isl.length],q=spot(i,.18,.82);if(!q)continue;const f=new T.Group();for(let j=0;j<5;j++){const leaf=new T.Mesh(new T.ConeGeometry(.12,.95,5),fernMat[j%3]);leaf.position.set(Math.cos(j*1.256)*.34,.38,Math.sin(j*1.256)*.34);leaf.rotation.z=-.65;leaf.rotation.y=j*1.256;f.add(leaf)}f.position.set(q[0],q[2],q[1]);f.scale.setScalar(.65+rnd()*.65);sc.add(f)}
+for(let k=0;k<95;k++){const i=WILD[k%WILD.length],q=spot(i,.18,.82);if(!q)continue;const f=new T.Group();for(let j=0;j<5;j++){const leaf=new T.Mesh(new T.ConeGeometry(.12,.95,5),fernMat[j%3]);leaf.position.set(Math.cos(j*1.256)*.34,.38,Math.sin(j*1.256)*.34);leaf.rotation.z=-.65;leaf.rotation.y=j*1.256;f.add(leaf)}f.position.set(q[0],q[2],q[1]);f.scale.setScalar(.65+rnd()*.65);sc.add(f)}
 // stars, rain, fireflies
 const stp=new Float32Array(900);for(let i=0;i<300;i++){const a=rnd()*6.283,b=rnd()*1.4+.1,r=250;stp.set([Math.cos(a)*Math.cos(b)*r,Math.sin(b)*r,Math.sin(a)*Math.cos(b)*r],i*3)}
 const stg=new T.BufferGeometry();stg.setAttribute('position',new T.BufferAttribute(stp,3));const stars=new T.Points(stg,new T.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:0,fog:false}));stars.frustumCulled=false;sc.add(stars);
@@ -360,7 +365,7 @@ S.babies.forEach(b=>makeDino(b.k,pl.position.x+2,pl.position.z-2,1));
 // ---------- eggs ----------
 const eggs=[];const EM=new T.MeshStandardMaterial({color:0xffe8a3,roughness:.5,emissive:0xffc94a,emissiveIntensity:.5});
 [[0,.55,9],[1,.5,9],[2,.6,3],[3,.4,3],[1,.7,3]];
-isl.forEach((i,k)=>{const n=k?3:9;for(let j=0;j<n;j++){const id='e'+k+'_'+j;const p=spot(i,.15,.85);if(S.found.includes(id)||!p)continue;const g=new T.Group(),e=new T.Mesh(SG,EM);e.scale.set(.4,.55,.4);e.position.y=.7;g.add(e);const st=new T.Mesh(new T.TorusGeometry(.3,.06,6,14),M(0xd7b85d));st.rotation.x=Math.PI/2;st.position.y=.7;g.add(st);g.position.set(p[0],p[2],p[1]);g.userData={id,y:p[2]};sc.add(g);eggs.push(g)}});
+isl.forEach((i,k)=>{if(i.home)return;const n=k?3:9;for(let j=0;j<n;j++){const id='e'+k+'_'+j;const p=spot(i,.15,.85);if(S.found.includes(id)||!p)continue;const g=new T.Group(),e=new T.Mesh(SG,EM);e.scale.set(.4,.55,.4);e.position.y=.7;g.add(e);const st=new T.Mesh(new T.TorusGeometry(.3,.06,6,14),M(0xd7b85d));st.rotation.x=Math.PI/2;st.position.y=.7;g.add(st);g.position.set(p[0],p[2],p[1]);g.userData={id,y:p[2]};sc.add(g);eggs.push(g)}});
 
 S.items=S.items||[];S.hunt=S.hunt||[];
 const items=[],IT=[null,{e:'🦴',n:'fossil',c:0xe8dcc0,em:0x554422},{e:'💎',n:'crystal',c:0xb28cff,em:0x6a3cff},{e:'🔥',n:'fire gem',c:0xff7a3c,em:0xff4400}],IGEO=[null,new T.DodecahedronGeometry(.35,0),new T.OctahedronGeometry(.45,0),new T.OctahedronGeometry(.4,0)];
@@ -470,7 +475,7 @@ function makeVillager(name,x,z,shirt,role){
 function doPunch(){if(mounted){toast('Hop off to punch!');return}punchUntil=time+.4;hitDone=false;blip(300,150,.12,'square',.05,900)}
 function doSword(){if(mounted){toast('Hop off to use your sword!');return}swordUntil=time+.48;swordHitDone=false;blip(440,180,.16,'triangle',.06,1200)}
 function combatHit(){try{if(npcHit())return}catch(e){}const fw=new T.Vector3(Math.sin(pl.rotation.y),0,Math.cos(pl.rotation.y));let target=null,best=4.7;for(const d of dinos){if(d===mounted||d.userData.fall>time)continue;const v=d.position.clone().sub(pl.position);v.y=0;const dist=v.length();if(dist<best&&v.normalize().dot(fw)>.0){best=dist;target=d}}if(target){const u=target.userData;u.fall=time+3.8;u.fdir=Math.random()<.5?1:-1;u.st='fallen';nburst(.3,.35,500);blip(150,65,.34,'sawtooth',.09,500);toast('⚔️ '+u.n+' knocked down!');return true}let vill=null;best=4.7;for(const v of villagers){const u=v.userData;if(u.downUntil>time)continue;const q=v.position.clone().sub(pl.position);q.y=0;const dist=q.length();if(dist<best&&q.normalize().dot(fw)>.0){best=dist;vill=v}}if(vill){const u=vill.userData;u.hp--;u.downUntil=time+2.8;u.angry=time+20;vill.rotation.x=1.25;nburst(.2,.25,300);blip(180,90,.25,'square',.07,600);toast('⚔️ '+u.name+' knocked down! '+Math.max(0,u.hp)+' hearts left');if(u.hp<=0){u.hp=3;u.downUntil=time+5;toast('💫 '+u.name+' needs a quick rest!')}return true}toast('Swing closer to a dinosaur or villager!');return false}
-function dismount(){if(!mounted)return;const m=mounted,mu=m.userData;mounted=null;mu.st=mu.d.fly?'fly':'look';mu.t=mu.d.fly?10:2;if(mu.d.fly){const ni=isl.reduce((a,b)=>Math.hypot(m.position.x-b.x,m.position.z-b.z)<Math.hypot(m.position.x-a.x,m.position.z-a.z)?b:a);mu.hx=ni.x+3;mu.hz=ni.z+3;mu.isl=isl.indexOf(ni)}pl.position.set(m.position.x+Math.sin(m.rotation.y)*2.6*mu.s,m.position.y,m.position.z+Math.cos(m.rotation.y)*2.6*mu.s);if(H(pl.position.x,pl.position.z)<-.3)pl.position.set(m.position.x,m.position.y,m.position.z);vy=4;jumping=true;$('ride').textContent='🦖 RIDE'}
+function dismount(){if(!mounted)return;const m=mounted,mu=m.userData;mounted=null;mu.st=mu.d.fly?'fly':'look';mu.t=mu.d.fly?10:2;if(mu.d.fly){const ni=WILD.reduce((a,b)=>Math.hypot(m.position.x-b.x,m.position.z-b.z)<Math.hypot(m.position.x-a.x,m.position.z-a.z)?b:a);mu.hx=ni.x+3;mu.hz=ni.z+3;mu.isl=isl.indexOf(ni)}pl.position.set(m.position.x+Math.sin(m.rotation.y)*2.6*mu.s,m.position.y,m.position.z+Math.cos(m.rotation.y)*2.6*mu.s);if(H(pl.position.x,pl.position.z)<-.3)pl.position.set(m.position.x,m.position.y,m.position.z);vy=4;jumping=true;$('ride').textContent='🦖 RIDE'}
 function mount(){if(mounted){dismount();return}const d=nearest(5,x=>!x.userData.baby&&!(x.userData.fall>time)&&(!x.userData.d.fly||x.userData.st==='perch'));if(!d){toast('Stand next to a dino to hop on!');return}mounted=d;d.userData.st='ridden';$('ride').textContent='⬇️ HOP OFF';call(d.userData.n,.5);toast('🤠 Riding '+d.userData.n+'! Jump to hop off.')}
 $('punch').addEventListener('pointerdown',e=>{e.preventDefault();audio();doPunch()});$('sword').addEventListener('pointerdown',e=>{e.preventDefault();audio();doSword()});$('ride').addEventListener('pointerdown',e=>{e.preventDefault();audio();mount()});
 $('photo').onclick=()=>{document.body.classList.add('photo');$('menu').style.display='none';$('menuBtn').textContent='☰ MENU'};$('photoX').onclick=()=>document.body.classList.remove('photo');
@@ -627,7 +632,7 @@ villagers.forEach(v=>{const u=v.userData,dx=pl.position.x-v.position.x,dz=pl.pos
  const rig=u.rig;if(rig){const moving=dist<8||Math.abs(Math.sin(time*.35+u.phase))>.15,step=moving?Math.sin(time*(dist<8?9:3.8)+u.phase)*.38:0;rig.legs.forEach((l,i)=>{l.rotation.x=i===0?step:-step;l.userData.shin.rotation.x=Math.max(0,step*(i===0?1:-1))*.35});rig.arms.forEach((a,i)=>{a.rotation.x=i===0?-step*.55:step*.55;a.rotation.z=i===0?.08:-.08})}let tx=u.homeX+Math.sin(time*.35+u.phase)*2.5,tz=u.homeZ+Math.cos(time*.3+u.phase)*2.5;const _mad=u.angry>time;if(dist<8&&!INSIDE&&_mad){tx=pl.position.x-dx/dist*1.5;tz=pl.position.z-dz/dist*1.5;if(dist<2.5&&time>u.attackAt){u.attackAt=time+1.5;if(time>playerHitAt){playerHitAt=time+.7;playerHP=Math.max(0,playerHP-1);const push=new T.Vector3(-dx,0,-dz).normalize();pl.position.addScaledVector(push,1.1);toast('💥 '+u.name+' tagged you! '+playerHP+' hearts left');if(playerHP===0){playerHP=5;pl.position.set(u.homeX+5,H(u.homeX+5,u.homeZ+5),u.homeZ+5);toast('❤️ Back in the village! Health restored.')}}}}const ax=tx-v.position.x,az=tz-v.position.z,al=Math.hypot(ax,az);if(al>.35){v.position.x+=ax/al*dt*(_mad&&dist<8?2.3:.55);v.position.z+=az/al*dt*(_mad&&dist<8?2.3:.55);v.rotation.y=Math.atan2(ax,az)}boxCollide(v.position,.45,v.position.y);v.position.y=H(v.position.x,v.position.z)});
 const g2=GY(p.x,p.z,p.y),gy=diving?SEA-3.2+Math.sin(time*2)*.12:swim?SEA-.6+Math.sin(time*3)*.07:g2;
 if(jumping){p.y+=vy*dt;vy-=20*dt;if(p.y<=gy){p.y=gy;jumping=false;vy=0}}else p.y=gy;
-const _m=window._mp||p,bi=isl.find(i=>Math.hypot(_m.x-i.x,_m.z-i.z)<i.r*.95);const bn=bi?bi.n:swim?'SWIMMING':'OPEN OCEAN';if(bi&&!window.__mgActive&&!S.visited.includes(bi.n)){S.visited.push(bi.n);save();hud();toast('🗺️ Discovered '+bi.n+'!')}const ik=bi?isl.indexOf(bi):0;$('biome').textContent=(bi?(bi.n==='FROSTFALL ISLAND'?'❄️ ':'🌲 '):'🌊 ')+bn+(ik>0&&ik<IT.length?' · '+IT[ik].e+' '+S.items.filter(x=>x[1]==ik).length+'/5':'');
+const _m=window._mp||p,bi=isl.find(i=>Math.hypot(_m.x-i.x,_m.z-i.z)<i.r*.95);const bn=bi?bi.n:swim?'SWIMMING':'OPEN OCEAN';if(bi&&!bi.home&&!window.__mgActive&&!S.visited.includes(bi.n)){S.visited.push(bi.n);save();hud();toast('🗺️ Discovered '+bi.n+'!')}const ik=bi?isl.indexOf(bi):0;$('biome').textContent=(bi?(bi.home?'🏡 ':bi.n==='FROSTFALL ISLAND'?'❄️ ':'🌲 '):'🌊 ')+bn+(ik>0&&ik<IT.length?' · '+IT[ik].e+' '+S.items.filter(x=>x[1]==ik).length+'/5':'');
 for(let i=eggs.length-1;i>=0;i--){const g=eggs[i];g.rotation.y+=dt*.8;g.position.y=g.userData.y+Math.sin(time*2+i)*.12+.1;if(!window.__mgActive&&Math.hypot(g.position.x-p.x,g.position.z-p.z)<2.1&&(mounted||Math.abs(p.y-g.userData.y)<2.5)){S.found.push(g.userData.id);S.eggs++;S.stars++;sc.remove(g);eggs.splice(i,1);save();hud();toast('🥚 Egg collected! +1 ⭐');blip(600,1200,.25,'triangle',.08,3000)}}
 itemsTick();dinos.forEach(d=>updDino(d,dt));updateCinematicDinoAnimations(dt);ecosystemTick(dt);journalTick(dt);frontierEffects(dt);
 if(mounted){const m=mounted,mu=m.userData;const seatHeight=mu.realModel?(mu.seatH||Math.max(1.55,mu.by*.92)):((mu.by+.6)*mu.s+mu.bg.position.y*mu.s);p.set(m.position.x,m.position.y+seatHeight,m.position.z);pl.rotation.y=m.rotation.y+Math.PI/2;jumping=false;pl.userData.legs.forEach((l,i)=>{l.rotation.x=-1.15;l.rotation.z=(i?1:-1)*.28});pl.userData.arms.forEach((a,i)=>{a.rotation.x=-.25;a.rotation.z=(i?-.18:.18)})}
@@ -819,7 +824,7 @@ _drp.forEach(d=>{const u=d.userData;if(u.l<=0)return;u.l-=dt*1.6;d.position.addS
 _hT-=dt;if(_hT<=0){_hT=1.3;const bs={};dinos.forEach(d=>{const u=d.userData;if(u.d.carn||u.d.fly||u.baby||u.fall>time||d===mounted)return;(bs[u.n+u.isl]=bs[u.n+u.isl]||[]).push(d)});
 for(const k in bs){const a=bs[k];if(a.length<2)continue;const cx=a.reduce((q,d)=>q+d.position.x,0)/a.length,cz=a.reduce((q,d)=>q+d.position.z,0)/a.length;a.forEach(d=>{const u=d.userData;if(d.position.distanceTo(p)>60)return;if((u.st==='idle'||u.st==='graze')&&Math.hypot(d.position.x-cx,d.position.z-cz)>(wet?4:10)){const tx=cx+(_R()-.5)*5,tz=cz+(_R()-.5)*5;if(H(tx,tz)>.3){u.tgt={x:tx,z:tz};u.st='go';u.after='idle';u.t=4}}})}}
 // villagers keep away from predators
-villagers.forEach(v=>{let best=null,bd=9;dinos.forEach(d=>{const u=d.userData;if(!u.d.carn||u.baby||u.fall>time)return;const k=d.position.distanceTo(v.position);if(k<bd){bd=k;best=d}});if(best){const dx=v.position.x-best.position.x,dz=v.position.z-best.position.z,l=Math.hypot(dx,dz)||1,nx=v.position.x+dx/l*4*dt,nz=v.position.z+dz/l*4*dt;if(H(nx,nz)>.3){v.position.x=nx;v.position.z=nz}v.rotation.y=Math.atan2(dx,dz);if(!(v._sc>time)){v._sc=time+25;toast('😱 A villager spotted a predator!')}}});
+villagers.forEach(v=>{let best=null,bd=9;dinos.forEach(d=>{const u=d.userData;if(!u.d.carn||u.baby||u.fall>time)return;const k=d.position.distanceTo(v.position);if(k<bd){bd=k;best=d}});if(best){const dx=v.position.x-best.position.x,dz=v.position.z-best.position.z,l=Math.hypot(dx,dz)||1,nx=v.position.x+dx/l*4*dt,nz=v.position.z+dz/l*4*dt;if(H(nx,nz)>.3){v.position.x=nx;v.position.z=nz}v.rotation.y=Math.atan2(dx,dz);if(!(v._sc>time)){v._sc=time+25;if(Math.hypot(v.position.x-pl.position.x,v.position.z-pl.position.z)<60)toast('😱 A villager spotted a predator!')}}});
 // ambient audio: crickets at night, water lapping near shore, daytime insects
 _aT-=dt;if(_aT<=0&&AC&&!S.muted){_aT=.35+_R()*.5;if(e<-.05&&!wet){const f=4200+_R()*500;blip(f,f*1.02,.07,'square',.008,6000)}else if(!wet&&dl>.6&&_R()<.25){const f=3000+_R()*600;blip(f,f*1.15,.14,'sawtooth',.006,5000)}
 if(gh>-.1&&!swim&&[[5,0],[-5,0],[0,5],[0,-5]].some(a=>H(p.x+a[0],p.z+a[1])<-.1))nburst(.5,.022,700)}
@@ -908,7 +913,7 @@ $('mm').style.pointerEvents='auto';
 const fm=document.createElement('div');fm.id='fmap';fm.innerHTML='<canvas id="fmc" width="640" height="640"></canvas><div class="r"><button class="b" id="fz1">➕ Zoom</button><button class="b" id="fz2">➖ Zoom</button><button class="b" id="fc">🎯 Me</button><button class="b" id="fx">✕ Close</button></div><div style="color:#fff;font-weight:900;font-size:12px">Drag to pan · tap a visited island to travel · 🧍 you · 🥚 eggs · 💎 treasure · ⚪ dinos · dim = unexplored</div>';document.body.appendChild(fm);
 let _fz=1.4,_fx=0,_fz2=0,_fo=false;const fcv=$('fmc'),fcx=fcv.getContext('2d');
 function drawFull(){if(!_fo)return;const W=640,k=W/260*_fz,X=x=>W/2+(x-_fx)*k,Y=z=>W/2+(z-_fz2)*k,c=fcx;c.fillStyle='#2f7f96';c.fillRect(0,0,W,W);
-isl.forEach(i=>{const seen=S.visited.includes(i.n);c.fillStyle=seen?'#78a35a':'#3d5d52';c.beginPath();c.arc(X(i.x),Y(i.z),i.r*k*.92,0,6.3);c.fill();c.fillStyle=seen?'#fff':'#b8c9c4';c.font='bold '+Math.max(11,12*_fz)+'px system-ui';c.textAlign='center';c.fillText(seen?i.n:'? UNEXPLORED',X(i.x),Y(i.z)+4)});
+isl.forEach(i=>{const seen=i.home||S.visited.includes(i.n);c.fillStyle=seen?'#78a35a':'#3d5d52';c.beginPath();c.arc(X(i.x),Y(i.z),i.r*k*.92,0,6.3);c.fill();c.fillStyle=seen?'#fff':'#b8c9c4';c.font='bold '+Math.max(11,12*_fz)+'px system-ui';c.textAlign='center';c.fillText(seen?i.n:'? UNEXPLORED',X(i.x),Y(i.z)+4)});
 c.font=(14*_fz)+'px serif';eggs.forEach(g=>c.fillText('🥚',X(g.position.x),Y(g.position.z)));items.forEach(g=>c.fillText('💎',X(g.position.x),Y(g.position.z)));
 c.fillStyle='#fff';dinos.forEach(g=>{c.beginPath();c.arc(X(g.position.x),Y(g.position.z),2.5,0,6.3);c.fill()});
 c.save();{const mp=window._mp||pl.position;c.translate(X(mp.x),Y(mp.z))}c.rotate(-yaw);c.fillStyle='#e5484d';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(0,-11);c.lineTo(8,9);c.lineTo(-8,9);c.closePath();c.fill();c.stroke();c.restore();
@@ -917,12 +922,12 @@ $('mm').addEventListener('click',()=>{_fo=true;fm.style.display='flex';_fx=(wind
 const closeF=()=>{_fo=false;fm.style.display='none';paused=false};$('fx').onclick=closeF;$('fz1').onclick=()=>{_fz=Math.min(4,_fz*1.3);drawFull()};$('fz2').onclick=()=>{_fz=Math.max(.6,_fz/1.3);drawFull()};$('fc').onclick=()=>{_fx=(window._mp||pl.position).x;_fz2=(window._mp||pl.position).z;drawFull()};
 let _fd2=null;fcv.addEventListener('pointerdown',e=>{_fd2={x:e.clientX,y:e.clientY};fcv.setPointerCapture(e.pointerId)});fcv.addEventListener('pointermove',e=>{if(!_fd2)return;const r=fcv.getBoundingClientRect(),k=640/r.width/(640/260*_fz);_fx-=(e.clientX-_fd2.x)*k*(640/r.width)/(640/r.width);_fz2-=(e.clientY-_fd2.y)*k*(640/r.width)/(640/r.width);_fd2={x:e.clientX,y:e.clientY};drawFull()});fcv.addEventListener('pointerup',()=>_fd2=null);
 // Fast travel: tap a visited island on the big map (a tap, not a drag)
-const TRAVEL_SPOTS={'EMERALD FOREST':[0,12]};
+const TRAVEL_SPOTS={'EMERALD FOREST':[0,12],'HOME ISLAND':[-70,75.5]};
 function travelSpot(i){const b=TRAVEL_SPOTS[i.n];if(b)return b;for(let rr=i.r*.25;rr<i.r*.8;rr+=1.5)for(let a=0;a<6.28;a+=.5){const x=i.x+Math.cos(a)*rr,z=i.z+Math.sin(a)*rr;if(H(x,z)>.35&&!OB.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+1))return[x,z]}return[i.x,i.z]}
 function fastTravel(i){if(INSIDE||pl.position.x>ROOMX){toast('🚪 Step outside first!');return}if(diving){toast('🌊 Surface first!');return}if(mounted)dismount();const[x,z]=travelSpot(i);pl.position.set(x,H(x,z)+.3,z);vy=0;jumping=false;yaw=Math.atan2(x-i.x,z-i.z);save();toast('✨ Traveled to '+i.n.charAt(0)+i.n.slice(1).toLowerCase())}
 let _ftd=null;fcv.addEventListener('pointerdown',e=>{_ftd={x:e.clientX,y:e.clientY}});
 fcv.addEventListener('pointerup',e=>{if(!_ftd||Math.hypot(e.clientX-_ftd.x,e.clientY-_ftd.y)>8){_ftd=null;return}_ftd=null;const r=fcv.getBoundingClientRect(),k=640/260*_fz,px=(e.clientX-r.left)*640/r.width,py=(e.clientY-r.top)*640/r.height,wx=_fx+(px-320)/k,wz=_fz2+(py-320)/k,i=isl.find(q=>Math.hypot(wx-q.x,wz-q.z)<q.r);if(!i)return;
-if(!S.visited.includes(i.n)){toast('❓ Explore there first to unlock travel');return}const mp=window._mp||pl.position;if(Math.hypot(mp.x-i.x,mp.z-i.z)<i.r){toast('📍 You are already here');return}
+if(!i.home&&homeLocked()){toast(HOME_LOCK_MSG);return}if(!i.home&&!S.visited.includes(i.n)){toast('❓ Explore there first to unlock travel');return}const mp=window._mp||pl.position;if(Math.hypot(mp.x-i.x,mp.z-i.z)<i.r){toast('📍 You are already here');return}
 closeF();panel('🗺️','TRAVEL','Travel to '+i.n+'?','✨ TRAVEL',()=>{closeP();fastTravel(i)})});
 // 7) settings: camera, controls, pause, unstick
 (()=>{const m=$('menu'),tabs=m.querySelector('.tabs'),g=document.createElement('div');g.className='grp';const tb=document.createElement('button');tb.className='b';tb.textContent='🎮 Controls';tabs.appendChild(tb);m.appendChild(g);
@@ -1194,6 +1199,15 @@ const DEFS=[
   ['chest',-2.9,-2.85,0,-1,{id:'vault',loot:{stars:3,key:'dungeon',note:'A rusted iron key and a scrap of parchment: "For the dungeon below Rookhold. Whoever reads this — free the poor soul in the first cell. — O."',title:'Parchment',nid:'orrin1'}}],['torch',-.3,-2.3,0,-1],['crystal',-1.2,-2.9,0,-1]],
  nodes:{out:[.8,4.65,0],in:[.8,2.4,0],w1:[-.9,2.0,0],main:[-.5,-.9,0],dnW:[1.5,-2.9,-1],bh:[1.4,.4,-1],bB:[-1.5,1.6,-1]},
  edges:[['out','in'],['in','w1'],['w1','main'],['dnH','in'],['dnL','dnW'],['dnW','bh'],['bh','bB']]},
+{id:'home',name:'Your Cabin',style:'wood',x:-70,z:70,h:1.2,w:6,d:5,pad:[-4,-3.6,6,4.6],floors:1,roof:'gable',chim:[2.1,-1.9],home:1,
+ room:{k:2.1,nodes:{in:[0,3.2,0],hub:[0,.3,0],hubN:[.4,-1.8,0]},furn:[
+  ['bed',-4.4,-3.4,PI/2,0],['shelf',-1.6,-4.7,0,0,{id:'homenote',title:'A note on the table',text:'Welcome home! This island is all yours: no wild dinosaurs, lots of room. Soon you can build here and raise dinos of your own. Your boat is at the dock.'}],
+  ['stove',4.4,-4.0,0,0],['barrel',5.4,-2.6,0,0],['table',3.2,.9,0,0],['chair',2.7,1.8,PI,0],['chair',3.7,1.8,PI,0],
+  ['crate',-5.2,3.2,0,0],['sack',-4.2,4.1,0,0],['rug',0,.3,0,0],['rug',-3.6,-.8,0,0],['torch',-5.6,-.8,0,0],['torch',5.6,.6,0,0],['torch',1.6,-4.6,0,0]]},
+ ext:{0:{s:[DOOR(0,1.3,{front:1}),WIN(-2,.9),WIN(2,.9)],n:[WIN(0,1.0)],w:[WIN(.3,1.0)],e:[WIN(.6,1.0)]}},
+ furn:[['bed',-1.8,-1.7,PI/2,0],['table',1.6,.5,0,0],['rug',-.3,.1,0,0],['torch',-2.6,-.3,0,0]],
+ props:[],
+ nodes:{out:[0,4.1,0],in:[0,1.7,0],hub:[-.3,.3,0],hubN:[.2,-.8,0]},edges:[['out','in'],['in','hub'],['hub','hubN']]},
 {id:'cabin',name:"Hazel's Cabin",style:'wood',x:-23.4,z:-5.8,h:1.0,w:5.5,d:4.5,pad:[-3.8,-3.4,5.6,4.2],floors:1,roof:'gable',chim:[1.9,-1.7],hours:[5,22],
  room:{k:1.8,nodes:{in:[0,2.7,0],hub:[-.4,.3,0],hubN:[.3,-1.4,0]},furn:[
   ['bed',-3.6,-2.6,PI/2,0,{sp:'sleep',tag:'bed',nd:'hubN'}],['shelf',-1.4,-3.75,0,0,{id:'hzlog',title:"Hazel's fishing log",text:'Mon: three trout. Tue: one boot. Wed: the big one got away AGAIN. Thu: rain. Fished anyway.'}],
@@ -1437,6 +1451,7 @@ else if(s==='help'){const a=d.ask;if(m.helps){upd(a.done);return}if(a.need==='eg
 else if(s==='key'){const k=d.keyAt;if(WW.hasKey(k.lock)){upd('You already have my key. Take care of it.');return}if(m.rel<k.rel){upd('I\'ll trust you with more when we know each other better.\n\n(Friendship '+m.rel+'/'+k.rel+' needed — chat daily, gift, help, trade.)');return}WW.addKey(k.lock);save();upd(k.text);toast('🗝️ Received the '+k.lock+' key!');blip(500,900,.3,'triangle',.07,2500)}}
 // ---------- interaction manager ----------
 function findInteract(){if(mounted||paused)return null;const p=pl.position,fx=Math.sin(pl.rotation.y),fz=Math.cos(pl.rotation.y);let best=null,bs=1e9;
+for(const it of XI){if(Math.abs(p.y-it.y)>3)continue;const dx=it.x-p.x,dz=it.z-p.z,d=Math.hypot(dx,dz);if(d>it.r)continue;const dot=(dx*fx+dz*fz)/(d||1),sc=d-dot*.7;if(sc<bs){bs=sc;best=it}}
 for(const b of A20){if(!b.vis||p.x<b.bx0-3||p.x>b.bx1+3||p.z<b.bz0-3||p.z>b.bz1+3)continue;for(const it of b.inter){if(Math.abs(p.y-it.y)>2.4)continue;if(it.open&&it.open())continue;const dx=it.x-p.x,dz=it.z-p.z,d=Math.hypot(dx,dz);if(d>it.r)continue;const dot=(dx*fx+dz*fz)/(d||1),sc=d-dot*.7;if(sc<bs){bs=sc;best=it}}}
 for(const n of NPCL){if(!n.active||!n.g.visible||n.knock>time)continue;const q=n.g.position,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);if(d>2.7||Math.abs(q.y-p.y)>2.4)continue;const dot=(dx*fx+dz*fz)/(d||1),sc=d-dot*.7-.5;if(sc<bs){bs=sc;best={npc:n,label:()=>'💬 Talk to '+n.def.name,fn:()=>openDialog(n)}}}return best}
 function doInteract(){if(DLG&&DLG.style.display==='block'){return true}const it=findInteract();if(!it)return false;it.fn();return true}
@@ -1467,6 +1482,43 @@ function restorePlayer(){const P=WS.pl;if(!P||typeof P!=='object')return false;i
  pl.position.set(x,y,z);vy=0;jumping=false;
  if(Number.isFinite(P.face))pl.rotation.y=P.face;if(Number.isFinite(P.yaw))yaw=P.yaw;if(Number.isFinite(P.pitch))pitch=clamp(P.pitch,-1,.9);
  _cpI=0;v19cam.boot=0;_lpx=x;_lpz=z;return true}
+// ----- MIC-84: home island: start in your cabin, no wild dinos, placeholder boat -----
+// New games start inside "Your Cabin". Leaving is locked until the tutorial (MIC-86); for now the lock lifts the
+// first time you step out of the cabin. Older saves are never locked, and Home is always on the travel map.
+const HOME_LOCK_MSG='⛵ Your boat isn\'t ready yet. Settle in first!';
+const XI=[];let _hmT=0,_hdT=0,_hbT=0;
+function homeLocked(){return !!(S.home&&S.home.locked)}
+function onHome(p){p=p||pl.position;return p.x<ROOMX&&Math.hypot(p.x-HOME.x,p.z-HOME.z)<HOME.r*1.05}
+function unlockHome(why){if(!homeLocked())return;S.home.locked=0;S.home.why=why||'left-cabin';_dirty=1;save();setTimeout(()=>toast('⛵ Your boat is ready at the dock!'),1200)}
+function homeBuild(){const ux=-HOME.x,uz=-HOME.z,ul=Math.hypot(ux,uz),dx=ux/ul,dz=uz/ul,ang=Math.atan2(dx,dz);
+ let rs=HOME.r*.6;while(rs<HOME.r*1.3&&H(HOME.x+dx*rs,HOME.z+dz*rs)>SEA+.15)rs+=.4;
+ const wood=M(0x8a6a45),dark=M(0x5c432b),g=new T.Group();
+ for(let k=-3;k<9;k++){const r=rs+k*.9,x=HOME.x+dx*r,z=HOME.z+dz*r,pl0=new T.Mesh(new T.BoxGeometry(2.2,.12,.8),k%2?wood:dark);pl0.position.set(x,Math.max(SEA+.45,H(x,z)+.08),z);pl0.rotation.y=ang;g.add(pl0)}
+ for(const k of[0,4,8])for(const sd of[-1,1]){const r=rs+k*.9,x=HOME.x+dx*r+dz*sd*1.05,z=HOME.z+dz*r-dx*sd*1.05,po=new T.Mesh(new T.CylinderGeometry(.09,.11,1.6,6),dark);po.position.set(x,SEA+.1,z);g.add(po)}
+ const br=rs+4.5,bx=HOME.x+dx*br+dz*2.2,bz=HOME.z+dz*br-dx*2.2,boat=new T.Group(),hull=new T.Mesh(new T.BoxGeometry(1.5,.55,3.6),M(0xb0643a));hull.position.y=.1;boat.add(hull);
+ const rim=new T.Mesh(new T.BoxGeometry(1.6,.12,3.7),M(0xe8d6b0));rim.position.y=.42;boat.add(rim);const mast=new T.Mesh(new T.CylinderGeometry(.06,.07,2.6,6),dark);mast.position.y=1.6;boat.add(mast);
+ const sail=new T.Mesh(new T.PlaneGeometry(1.3,1.7),new T.MeshStandardMaterial({color:0xf7f1e1,side:T.DoubleSide,roughness:.9}));sail.position.set(0,1.8,.25);sail.rotation.y=Math.PI/2;boat.add(sail);
+ boat.position.set(bx,SEA+.05,bz);boat.rotation.y=ang;g.add(boat);sc.add(g);
+ const ex=HOME.x+dx*(rs+1.5),ez=HOME.z+dz*(rs+1.5);
+ XI.push({id:'boat',x:ex,z:ez,y:Math.max(SEA,H(ex,ez)),r:3.6,boat,label:()=>homeLocked()?'⛵ Boat (not ready yet)':'⛵ Sail to Emerald Forest',
+  fn:()=>{if(homeLocked()){toast(HOME_LOCK_MSG);return}panel('⛵','SET SAIL','Sail to Emerald Forest? Tap your home island on the big map to come back any time.','⛵ SAIL',()=>{closeP();fastTravel(isl[0])})}});
+ return{x:ex,z:ez}}
+function homeRoom(){return A20.find(b=>b.remote&&b.id==='home')}
+function startInCabin(){const r=homeRoom(),q=NAVN['home.hubN']||NAVN['home.in'];if(!r||!q)return false;const y=Number.isFinite(q.y)?q.y:ROOMY;pl.position.set(q.x,y,q.z);vy=0;jumping=false;_cpI=0;v19cam.boot=0;_lpx=q.x;_lpz=q.z;return true}
+function homeInit(){homeBuild();if(WS.disc.indexOf('home')<0)WS.disc.push('home');// your own cabin is never a "discovery"
+ const qa=/[?&]qa\b/.test(location.search),forced=/[?&]newgame\b/.test(location.search);
+ if(!S.home){if(FRESH&&(!qa||forced)){S.home={v:1,locked:1};startInCabin();window.__homeStart=1;_dirty=1}else S.home={v:1,locked:0}}}
+function homeTick(dt){_hmT-=dt;if(_hmT>0)return;_hmT=.5;const p=pl.position;
+ // placeholder for the tutorial: the first step outside the cabin readies the boat
+ if(homeLocked()&&!INSIDE&&onHome(p))unlockHome('left-cabin');
+ // locked: the sea around home is too rough to swim off
+ if(homeLocked()&&p.x<ROOMX&&!INSIDE){const d=Math.hypot(p.x-HOME.x,p.z-HOME.z);if(d>HOME.r*1.08){const k=HOME.r*1.02/d;p.x=HOME.x+(p.x-HOME.x)*k;p.z=HOME.z+(p.z-HOME.z)*k;if(time>_hbT){_hbT=time+4;toast('🌊 The current pushes you back. '+HOME_LOCK_MSG)}}}
+ // no wild dinosaurs on the home island: walk strays back, or quietly return far-away ones to their range
+ _hdT-=.5;if(_hdT<=0){_hdT=2;for(const d of dinos){const u=d.userData;if(u.baby||d===mounted||u.home||u.st==='ridden'){u._hmS=0;continue}if(Math.hypot(d.position.x-HOME.x,d.position.z-HOME.z)>HOME.r*1.15){u._hmS=0;continue}u._hmS=(u._hmS||0)+2;
+  if(Math.hypot(u.hx-HOME.x,u.hz-HOME.z)<HOME.r*1.3){const[ax,az]=TRAVEL_SPOTS['EMERALD FOREST'];u.hx=ax+(Math.random()-.5)*20;u.hz=az-8+(Math.random()-.5)*10}
+  if(u._hmS>=6||Math.hypot(d.position.x-p.x,d.position.z-p.z)>35){d.position.set(u.hx,H(u.hx,u.hz),u.hz);u.st='idle';u.tgt=null;u.t=2;u._hmS=0}else{u.tgt={x:u.hx,z:u.hz};u.st='go';u.after='idle';u.t=8}}}}
+function homeInfo(){const p=pl.position;return{locked:homeLocked(),home:S.home||null,start:!!window.__homeStart,onHome:onHome(p),inCabin:!!(INSIDE&&INT&&INT.id==='home'),boat:XI[0]?{x:+XI[0].x.toFixed(2),z:+XI[0].z.toFixed(2),label:XI[0].label()}:null,
+ wild:dinos.filter(d=>!d.userData.baby&&d!==mounted&&Math.hypot(d.position.x-HOME.x,d.position.z-HOME.z)<HOME.r*1.05).length,island:{x:HOME.x,z:HOME.z,r:HOME.r}}}
 function persist20(){try{if(window.__erasing||window.__mgActive)return;snapWorld();const str=JSON.stringify(S),now=Date.now();const prev=localStorage.getItem(KEY);if(prev&&now-_lastBak>45000){try{JSON.parse(prev);localStorage.setItem(KEY+'_bak',prev);_lastBak=now}catch(e){}}localStorage.setItem(KEY,str);localStorage.setItem(KEY+'_sum',cks(str));_dirty=0}catch(e){}}
 function loadSave20(){let raw=null,obj=null;try{raw=localStorage.getItem(KEY)}catch(e){}if(raw){try{obj=JSON.parse(raw);if(!obj||typeof obj!=='object')throw 0}catch(e){obj=null}}
 if(!obj&&raw){try{if(!localStorage.getItem(KEY+'_corrupt'))localStorage.setItem(KEY+'_corrupt',raw)}catch(e){}window._lost=1;try{const bak=localStorage.getItem(KEY+'_bak');if(bak){const o=JSON.parse(bak);if(o&&typeof o==='object'){obj=o;window._recovered=1;window._lost=0}}}catch(e){}}return obj||{}}
@@ -1526,7 +1578,7 @@ const LPOOL=[];function lightsTick(dt){_lightT-=dt;if(_lightT>0)return;_lightT=.
 if(!LPOOL.length){for(let i=0;i<4;i++){const l=new T.PointLight(0xff9a3a,0,11,2);l.visible=true;sc.add(l);LPOOL.push(l)}window._lant=new T.PointLight(0xffc890,0,16,2);window._lant.visible=true;sc.add(window._lant)}
 const cand=[];for(const b of A20){if(!b.vis)continue;let aw=0,sl=0;const ob=b.isShell?b.twin:b;for(const n of NPCL){const q=n.g.position;if(!n.g.visible&&!b.isShell)continue;if(q.x>ob.fr.x0&&q.x<ob.fr.x1&&q.z>ob.fr.z0&&q.z<ob.fr.z1&&q.y>ob.fyMin&&q.y<ob.fyMax){if(n.pose==='sleep')sl++;else aw++}}if(INSIDE&&INT===ob)aw++;
  const open=b.def.hours&&b.def.commercial&&inH(h,b.def.hours[0],b.def.hours[1]);const tgt=aw>0||(open&&nt>.3)?1:(sl>0?.1:0);b.occN=aw+sl;b.awake=aw;b.lk=(b.lk===undefined?tgt:b.lk)+(tgt-(b.lk===undefined?tgt:b.lk))*.35;
- b.occ=b.def.abandoned?'Abandoned':(b.def.hours&&!inH(h,b.def.hours[0],b.def.hours[1])?'Closed':(open&&aw>0?'Commercially active':(aw+sl>0?'Occupied':'Temporarily vacant')));
+ b.occ=b.def.home?'Your home':b.def.abandoned?'Abandoned':(b.def.hours&&!inH(h,b.def.hours[0],b.def.hours[1])?'Closed':(open&&aw>0?'Commercially active':(aw+sl>0?'Occupied':'Temporarily vacant')));
  if(b.fireMesh)b.fireMesh.visible=b.lk>.22||(nt>.4&&b.def.id==='castle');
  if(b.glassMat){if(b.remote){b.glassMat.color.setRGB(.25+.6*dl,.32+.6*dl,.5+.45*dl);b.glassMat.opacity=.92}else{const gk=Math.max(0,Math.min(1,b.lk*Math.max(.15,nt)*1.5));b.glassMat.color.setRGB(.66+.34*gk,.83-.1*gk,.92-.55*gk);b.glassMat.opacity=(b.isShell?.72:.32)+(b.isShell?.2:.5)*gk}}
  for(const l of b.lights){const under=l.f<0,torch=l.kind==='torch'||l.kind==='crystal';let k=torch?(l.kind==='crystal'?.8:(under?.95:(nt>.35?Math.max(.8,b.lk):b.lk*.5))):b.lk;if(k<.05)continue;const d=Math.hypot(l.x-p.x,l.z-p.z)+Math.abs(l.y-(p.y+1))*1.5;cand.push({l,d,k})}}
@@ -1570,7 +1622,7 @@ dinos.forEach((d,i)=>{const u=d.userData;if(u.baby||u.d.fly||d===mounted||u.fall
  // herbivores flee a nearby predator
  if(!u.d.carn&&u.st!=='sleep'){for(const o of dinos){const w=o.userData;if(!w.d.carn||w.baby||w.d.fly||w.fall>time)continue;const k=o.position.distanceTo(d.position);if(k<13&&Math.random()<.5){const fx=d.position.x-o.position.x,fz=d.position.z-o.position.z,fl=Math.hypot(fx,fz)||1,nx=d.position.x+fx/fl*9,nz=d.position.z+fz/fl*9;if(H(nx,nz)>.6){u.tgt={x:nx,z:nz};u.st='go';u.after='idle';u.t=3}break}}}})}
 // ---------- main per-frame hook ----------
-let _clkT=0;function v20(dt){if(!dt||dt>.2)return;try{streamTick(dt);insideTick(dt);doorsTick(dt);npcsTick(dt);lightsTick(dt);smokeTick(dt);eventsTick(dt);_socT-=dt;if(_socT<=0){_socT=1.2;socialTick()}dinoTick(dt);ambientTick(dt);nestTick(dt)}catch(e){if(!v20.err){v20.err=1;console.warn('v20',e)}}
+let _clkT=0;function v20(dt){if(!dt||dt>.2)return;try{streamTick(dt);insideTick(dt);doorsTick(dt);npcsTick(dt);lightsTick(dt);smokeTick(dt);eventsTick(dt);_socT-=dt;if(_socT<=0){_socT=1.2;socialTick()}dinoTick(dt);ambientTick(dt);nestTick(dt);homeTick(dt)}catch(e){if(!v20.err){v20.err=1;console.warn('v20',e)}}
 try{ambSmooth(dt);lightsSmooth(dt);followCam(dt);tapMarkTick(dt)}catch(e){}
 v20cam(dt);_uiT-=dt;if(_uiT<=0){_uiT=.15;uiTick()}_saveT-=dt;if(_saveT<=0){_saveT=20;if(_dirty||true)persist20()}}
 function uiTick(){const b=$('int20'),it=DLG&&DLG.style.display==='block'?null:findInteract();if(DLG&&DLG.style.display==='block'){const id=DLG.dataset.n,n=NPCL.find(x=>x.def.id===id);if(!n||Math.hypot(n.g.position.x-pl.position.x,n.g.position.z-pl.position.z)>6)closeDlg()}
@@ -1659,6 +1711,7 @@ function v20init(){if(!S.intCam)S.intCam='auto';advanceClock();for(const d of DE
   for(const s of b.secrets)if(WW.has('sec:'+s.id))revealSecret(s,true)}
  spawnNPCs();window.NPCL_=NPCL;evictFromPads();for(const n of NPCL){npcAbstract(n);n.inited=true}{const _v=NPCL.find(n=>n.def.visitor);if(_v)_v.present=visiting(_v.def)}
  try{window.__restored=restorePlayer()}catch(e){window.__restored=false}
+ try{homeInit()}catch(e){console.warn('home',e)}
  lightsTick.__init=1;if(typeof document!=='undefined'&&!window.__TEST){uiInit();tapInit()}
  if(window._lost)setTimeout(()=>toast('⚠️ Your save was unreadable and no backup existed — a copy was kept aside (dinoworld_v2_corrupt).'),2500);if(window._recovered)setTimeout(()=>toast('⚠️ Your save was damaged — restored from backup.'),2500);
  if(WS.awayMin>=1)setTimeout(()=>toast('🕰️ You were away ~'+Math.max(1,Math.round(WS.awayMin))+' real min — the world kept moving ('+hLabel(hour())+').'),3500)}
@@ -1697,6 +1750,9 @@ if(/[?&]qa\b/.test(location.search)){
   saved:()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},
   restored:()=>!!window.__restored,
   progress:()=>({stars:S.stars,eggs:S.eggs,found:S.found.length,babies:S.babies.length,items:(S.items||[]).length,habitats:S.habitats.length,nestEggs:(S.nestEggs||[]).length,quests:S.questClaimed.length,journal:S.journal?Object.values(S.journal).reduce((n,a)=>n+(a||[]).length,0):0,journalDone:(S.journalDone||[]).length,bond:Object.values(S.bond||{}).reduce((n,v)=>n+(+v||0),0),visited:S.visited.slice(),day:WS.day,hour:+hour().toFixed(2)}),
+  home:()=>homeInfo(),
+  travel:name=>{const i=isl.find(q=>q.n===name);if(!i)return false;if(!i.home&&homeLocked())return 'locked';fastTravel(i);return true},
+  interact:()=>doInteract(),
   diving:()=>diving,
   dive:()=>{toggleDive();return diving},
   ride:()=>{if(mounted)return true;const d=dinos.find(x=>!x.userData.baby&&!x.userData.d.fly&&H(x.position.x,x.position.z)>.6);if(!d)return false;pl.position.set(d.position.x+1.2,H(d.position.x+1.2,d.position.z),d.position.z);mount();return !!mounted}

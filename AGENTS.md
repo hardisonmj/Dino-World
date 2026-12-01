@@ -6,6 +6,14 @@ Browser 3D dinosaur game, Three.js, plain JavaScript, no build step. `index.html
 - One Linear ticket → one branch → one PR. Branch names come from the Linear ticket.
 - Ask Michael first before: changing the stack or adding dependencies, removing a major feature, irreversible architecture changes, paid services, changing the vision or tone, adding ads.
 
+## Keep it lightweight (every pass, MIC-114)
+The game should stay as small and fast as possible with no loss of quality. On every ticket, before opening the PR:
+- Remove what the change replaces: dead code, duplicate systems or CSS, unused assets and unused `vendor/` files. Don't leave the old version behind.
+- Don't grow `index.html` or `assets/` beyond what the feature needs. Prefer reusing an existing system, model or texture over adding one.
+- A new asset must be as small as it can be without a visible loss (compress models and textures, check on a phone). Adding a dependency still needs Michael's OK first.
+- Put the footprint in the PR description: `Footprint: index.html X KB (+/-N), assets/ Y MB (+/-N)`. Measure with `wc -c index.html` and `du -sh assets`.
+- Quality comes first: if a size cut changes how the game looks, feels or runs, don't ship it without Michael seeing screenshots.
+
 ## Definition of done (QA + UAT, MIC-64)
 A change is ready for Michael to merge only when all of these are true:
 1. **Tests:** the **QA / Game tests** GitHub check is green. New behavior comes with a test in `tests/`.

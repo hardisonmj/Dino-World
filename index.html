@@ -440,9 +440,22 @@ if(u.n==='Brachio'&&u.st==='graze')u.hd.rotation.z+=(Math.sin(time*.7)*.06)*dt;
 
 // ---------- input ----------
 let lookId=null,lx=0,ly=0,down=null,lookT=0;const PT=new Map();let pinchD=0;const cv=ren.domElement;
-cv.addEventListener('pointerdown',e=>{audio();down={x:e.clientX,y:e.clientY,t:performance.now()};PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PT.size===2){const a=[...PT.values()];pinchD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);down=null}if(e.clientX>innerWidth*.35&&lookId===null){lookId=e.pointerId;lx=e.clientX;ly=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
-cv.addEventListener('pointermove',e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PT.size>=2){const a=[...PT.values()],dd=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinchD>8&&dd>8){camDist=clamp(camDist*pinchD/dd,.6,1.8);S.cam.dist=camDist}pinchD=dd;return}if(e.pointerId===lookId){lookT=time;yaw-=(e.clientX-lx)*.006*S.cam.sens;pitch=clamp(pitch+(e.clientY-ly)*.003*S.cam.sens*(S.cam.inv?-1:1),-1,.9);lx=e.clientX;ly=e.clientY}});
-const up=e=>{PT.delete(e.pointerId);if(PT.size<2){if(pinchD>0)save();pinchD=0}if(e.pointerId===lookId)lookId=null;if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<9&&performance.now()-down.t<350&&e.type==='pointerup')tap(e);down=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+// MIC-35 drag-to-walk: first finger drags toward a spot on the ground, a second finger (placed apart) looks, two fingers placed together pinch-zoom.
+// The finger's screen spot is turned into a fixed world spot each time the finger moves, so the follow camera can't make the walk circle.
+const DR={id:null,sx:0,sy:0,on:false,live:false,pinch:false,x:0,z:0},PINCH_TOGETHER=150;
+function dragOn(){return S.move!=='stick'&&!window.__mgActive}
+function dragAim(e){mvv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);rc.setFromCamera(mvv,cam);const g=groundAt(rc);if(g){DR.x=g.x;DR.z=g.z;DR.live=true}}
+function dragSteer(ix,iz){if(!DR.on||!DR.live||paused||!dragOn()||Math.hypot(ix,iz)>.2)return null;const p=(mounted||pl).position,dx=DR.x-p.x,dz=DR.z-p.z,d=Math.hypot(dx,dz);if(d<.6)return[0,0];
+ const mg=Math.min(1,Math.max(.5,d/2.2)),c=Math.cos(yaw),s=Math.sin(yaw),ux=dx/d,uz=dz/d;return[(ux*c-uz*s)*mg,(ux*s+uz*c)*mg]}
+cv.addEventListener('pointerdown',e=>{audio();down={x:e.clientX,y:e.clientY,t:performance.now()};PT.set(e.pointerId,{x:e.clientX,y:e.clientY});const drag=dragOn();
+if(PT.size===2){const a=[...PT.values()];pinchD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);down=null;
+ if(drag){if(pinchD>PINCH_TOGETHER){pinchD=0;DR.pinch=false;if(lookId===null){lookId=e.pointerId;lx=e.clientX;ly=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}}}else{DR.pinch=true;DR.on=false;DR.live=false}}}
+else if(PT.size===1&&drag){DR.id=e.pointerId;DR.sx=e.clientX;DR.sy=e.clientY;DR.on=false;DR.live=false;DR.pinch=false}
+if(!drag&&e.clientX>innerWidth*.35&&lookId===null){lookId=e.pointerId;lx=e.clientX;ly=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+cv.addEventListener('pointermove',e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PT.size>=2&&(!dragOn()||DR.pinch)){const a=[...PT.values()],dd=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinchD>8&&dd>8){camDist=clamp(camDist*pinchD/dd,.6,1.8);S.cam.dist=camDist}pinchD=dd;return}
+if(e.pointerId===DR.id&&!DR.pinch&&dragOn()){if(!DR.on&&Math.hypot(e.clientX-DR.sx,e.clientY-DR.sy)>10){DR.on=true;down=null}if(DR.on)dragAim(e)}
+if(e.pointerId===lookId){lookT=time;yaw-=(e.clientX-lx)*.006*S.cam.sens;pitch=clamp(pitch+(e.clientY-ly)*.003*S.cam.sens*(S.cam.inv?-1:1),-1,.9);lx=e.clientX;ly=e.clientY}});
+const up=e=>{PT.delete(e.pointerId);if(e.pointerId===DR.id){DR.id=null;DR.on=false;DR.live=false}if(!PT.size)DR.pinch=false;if(PT.size<2){if(pinchD>0)save();pinchD=0}if(e.pointerId===lookId)lookId=null;if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<9&&performance.now()-down.t<350&&e.type==='pointerup')tap(e);down=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.code==='Space'){e.preventDefault();jump()}if(e.key.toLowerCase()==='e'){if(!doInteract()){const d=nearest(7);if(d)petDino(d)}}if(e.key.toLowerCase()==='f')doPunch();if(e.key.toLowerCase()==='g')doSword();if(e.key.toLowerCase()==='r')mount();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 const joy=$('joy'),stick=$('stick');let jp=null;
 const jm=e=>{const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),l=Math.hypot(dx,dy),s=Math.min(36,l);if(l<7){mv={x:0,z:0};stick.style.transform='';return}mv={x:dx/l*s/36,z:dy/l*s/36};stick.style.transform=`translate(${dx/l*s}px,${dy/l*s}px)`};
@@ -881,7 +894,7 @@ function v19pre(dt){if(!dt)return;
 let ix=mv.x,iz=mv.z;const mg=Math.hypot(ix,iz);if(mg<.15){ix=0;iz=0}else{const k=Math.pow((mg-.15)/.85,1.15)/mg;ix*=k;iz*=k}
 try{const gp=(navigator.getGamepads&&navigator.getGamepads()||[]).find(g=>g&&g.connected);if(gp){const ax=gp.axes[0]||0,ay=gp.axes[1]||0;if(Math.hypot(ax,ay)>.2){ix=ax;iz=ay}const rx=gp.axes[2]||0,ry=gp.axes[3]||0;if(Math.abs(rx)>.15){yaw+=rx*dt*2.6*S.cam.sens;lookT=time}if(Math.abs(ry)>.15)pitch=clamp(pitch+ry*dt*1.6*S.cam.sens*(S.cam.inv?-1:1),-1,.9);
 const bt=gp.buttons.map(b=>b.pressed);const e=(i,f)=>{if(bt[i]&&!_gb[i])f();_gb[i]=bt[i]};e(0,jump);e(2,doPunch);e(3,mount);e(1,()=>{if(!doInteract()){const d=nearest(7);if(d)petDino(d)}});sprintLock=!!bt[10]||sprintLock&&!bt[11]}}catch(e){}
-if(autoRun&&!ix&&!iz)iz=-1;{const _t=tapSteer(ix,iz,dt);if(_t){ix=_t[0];iz=_t[1]}}IN.x=clamp(ix,-1,1);IN.z=clamp(iz,-1,1);
+if(autoRun&&!ix&&!iz)iz=-1;{const _t=tapSteer(ix,iz,dt);if(_t){ix=_t[0];iz=_t[1]}}{const _d=dragSteer(ix,iz);if(_d){ix=_d[0];iz=_d[1]}}IN.x=clamp(ix,-1,1);IN.z=clamp(iz,-1,1);
 // stamina
 const mag=Math.hypot(smv.x,smv.z),sprinting=mag>.4&&rm>1.3;if(sprinting){stam=Math.max(0,stam-16*dt);stamDelay=.8;if(stam<=0&&!exhausted){exhausted=true;toast('😮‍💨 Out of breath — catch your breath!')}}else{stamDelay-=dt;if(stamDelay<=0)stam=Math.min(100,stam+(mag>.1?12:22)*dt)}if(exhausted&&stam>=30)exhausted=false;
 // stuck detection (player or mount)
@@ -942,10 +955,11 @@ add('cDist',()=>'📏 CAMERA DISTANCE '+({.8:'NEAR',1:'MID',1.3:'FAR'}[camDist]|
 add('cH',()=>'📐 CAMERA HEIGHT '+({.8:'LOW',1:'MID',1.25:'HIGH'}[camH]||'MID'),()=>{camH=camH===.8?1:camH===1?1.25:.8;sv()});
 add('cAuto',()=>'➡️ AUTO-RUN: '+(autoRun?'ON':'OFF'),()=>{autoRun=!autoRun;toast(autoRun?'Auto-run on: move the stick to steer':'Auto-run off')});
 add('cHud',()=>'🧼 HUD: '+(S.hudMin?'MINIMAL':'FULL'),()=>{S.hudMin=S.hudMin?0:1;document.body.classList.toggle('hudmin',!!S.hudMin);save()});
+add('cMove',()=>'👆 MOVE: '+(S.move==='stick'?'JOYSTICK ONLY':'DRAG YOUR FINGER'),()=>{S.move=S.move==='stick'?'drag':'stick';save();toast(S.move==='stick'?'Joystick only':'Drag anywhere to walk toward your finger')});
 add('cStuck',()=>'🛟 UNSTICK ME',()=>recover());
 add('cPause',()=>'⏸ PAUSE',()=>pauseGame())})();
 const pb=document.createElement('button');pb.className='b';pb.id='pauseBtn';pb.textContent='⏸';document.body.appendChild(pb);
-function pauseGame(){if(paused)return;paused=true;$('menu').style.display='none';$('menuBtn').textContent='☰ MENU';panel('⏸','PAUSED','Your progress is saved.\n\nControls: stick to move, drag the right side to look, tap the minimap for the big map.','▶ RESUME',()=>{paused=false;closeP()})}
+function pauseGame(){if(paused)return;paused=true;$('menu').style.display='none';$('menuBtn').textContent='☰ MENU';panel('⏸','PAUSED','Your progress is saved.\n\nControls: drag your finger or use the stick to walk, a second finger looks around, two fingers together pinch to zoom, tap the minimap for the big map.','▶ RESUME',()=>{paused=false;closeP()})}
 pb.onclick=pauseGame;$('pc').addEventListener('click',()=>{if(!_fo)paused=false});$('shade').addEventListener('click',()=>{if(!_fo)paused=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&!$('load'))pauseGame()});
 addEventListener('wheel',e=>{camDist=clamp(camDist+e.deltaY*.0008,.6,1.8);S.cam.dist=camDist},{passive:true});
@@ -1745,6 +1759,7 @@ if(/[?&]qa\b/.test(location.search)){
   look:(y,p)=>{yaw=y;if(p!==undefined)pitch=p},
   stick:(x,z)=>{if(x&&typeof x==='object'){z=x.z;x=x.x}mv.x=+x||0;mv.z=+z||0},
   closePopups:()=>{try{closeP()}catch(e){}},
+  cam:()=>({dist:camDist,yaw:+yaw.toFixed(3),pitch:+pitch.toFixed(3)}),move:v=>{S.move=v},
   walkSetting:v=>{S.walk=v},
   save:()=>{persist20();return WS.pl||null},
   saved:()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},

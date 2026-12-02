@@ -51,7 +51,9 @@ test('Sky Rings: missing a ring breaks the combo; geysers take hearts; three hit
 
   // hover over a geyser until it has hit you 3 times
   const [gx, gz] = (await api(page, 'a.geysers()'))[0];
-  for (let k = 0; k < 400; k++) {
+  // CI's software GPU advances game time slowly, so keep hovering until a real-time deadline, not a fixed number of rounds (MIC-117).
+  const deadline = Date.now() + 150_000;
+  while (Date.now() < deadline) {
     if (await page.evaluate(() => __mg.state) === 'results') break;
     await api(page, 'a.teleport(arg[0], DW.H(arg[0], arg[1]) + 5, arg[1])', [gx, gz]);
     await page.waitForTimeout(150);

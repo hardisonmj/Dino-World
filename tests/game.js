@@ -19,10 +19,11 @@ async function openGame(page, query = '') {
 const qa = (page, fn, arg) => page.evaluate(([f, a]) => __qa[f](a), [fn, arg]);
 const state = page => page.evaluate(() => __qa.state());
 
-// Game time runs slower than real time on CI's software GPU, so wait on the game's own clock.
+// Game time runs slower than real time on CI's software GPU (on busy scenes ~10x slower), so wait on the game's own clock
+// and give it room: the per-test limit on CI (360 s) is what finally decides, not this wait (MIC-117).
 async function waitGame(page, secs) {
   const t0 = (await state(page)).time;
-  await page.waitForFunction(t => __qa.state().time - t >= 0, t0 + secs, { timeout: 90_000, polling: 250 });
+  await page.waitForFunction(t => __qa.state().time - t >= 0, t0 + secs, { timeout: 240_000, polling: 250 });
 }
 async function shot(page, testInfo, name) {
   await testInfo.attach(name, { body: await page.screenshot(), contentType: 'image/png' });

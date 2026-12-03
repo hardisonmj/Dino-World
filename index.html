@@ -862,9 +862,10 @@ const arr=[];for(let k=0;k<o.count;k++){o.getMatrixAt(k,m4);m4.decompose(ps,qq,s
 // 2) intelligent third-person camera
 let _kd=1,_fy=null;const _hv=new T.Vector3(),_wv=new T.Vector3(),_pv=new T.Vector3();
 const _cp=new T.Vector3();let _cpI=0;
+// MIC-119: clamp look-down so the camera can't drop onto the legs
 function v19cam(dt){if(view!=='third'){_cpI=0;return}if(!dt)return;const p=pl.position,mu=mounted?mounted.userData:null,sz=mu?clamp(mu.s,.6,1.6):1;
 if(_fy===null||Math.abs(_fy-p.y)>8)_fy=p.y;_fy+=(p.y-_fy)*Math.min(1,dt*(mounted?8:6));
-const fw0=-Math.sin(yaw),fw1=-Math.cos(yaw),back=(diving?8:8.5)*camDist*(1+(sz-1)*.5+(mounted?.25:0)),up=((diving?3.5:4.4)+clamp(pitch,-.5,.7)*8)*camH*(1+(sz-1)*.4);
+const fw0=-Math.sin(yaw),fw1=-Math.cos(yaw),back=(diving?8:8.5)*camDist*(1+(sz-1)*.5+(mounted?.25:0)),pc=clamp(pitch,diving?-.5:-.3,.7),lk=diving?pitch:Math.max(pitch,-.3),up=((diving?3.5:4.4)+pc*8)*camH*(1+(sz-1)*.4);
 _hv.set(p.x,_fy+1.6*sz*(mounted?1.4:1),p.z);_wv.set(p.x-fw0*back,_fy+up,p.z-fw1*back);
 const near=[];for(const o of OB){const dx=o.x-p.x,dz=o.z-p.z;if(dx*dx+dz*dz>(back+4)*(back+4))continue;if(dx*dx+dz*dz<(o.r+.9)*(o.r+.9))continue;near.push(o)}
 let tf=1;const ST=16;
@@ -873,7 +874,7 @@ let tb=1;if(!diving)for(let k=1;k<=ST;k++){const t=k/ST,x=_hv.x+(_wv.x-_hv.x)*t,
 for(let k=ST;k>=2;k--){const t=k/ST;if(t>tb+1e-6)continue;const x=_hv.x+(_wv.x-_hv.x)*t,y=_hv.y+(_wv.y-_hv.y)*t,z=_hv.z+(_wv.z-_hv.z)*t;let hit=((H(x,z)+1.0>y&&!INSIDE)||camBlocked(x,y,z)||camFoot(x,y,z))&&!diving;if(!hit)for(const o of near){const ddx=x-o.x,ddz=z-o.z,rr=o.r+.55;if(ddx*ddx+ddz*ddz<rr*rr&&y<H(o.x,o.z)+(o.r>1.3?5:3.2)){hit=true;break}}if(!hit){tf=t;break}if(k===2)tf=.14}if(tf>tb)tf=Math.max(.14,tb);
 _kd+=(tf-_kd)*(tf<_kd?Math.min(1,dt*14):Math.min(1,dt*1.8));
 _pv.set(_hv.x+(_wv.x-_hv.x)*_kd,_hv.y+(_wv.y-_hv.y)*_kd,_hv.z+(_wv.z-_hv.z)*_kd);_pv.y=Math.max(_pv.y,GY(_pv.x,_pv.z,_pv.y)+1.2,diving?-99:SEA+.8);
-if(!_cpI){_cp.copy(v19cam.boot?cam.position:_pv);_cpI=1;v19cam.boot=1}_cp.lerp(_pv,1-Math.pow(.00001,dt));_cp.y=Math.max(_cp.y,GY(_cp.x,_cp.z,_cp.y)+1.1,diving?-99:SEA+.7);cam.position.copy(_cp);cam.lookAt(p.x,_fy+1.5*sz+pitch*3,p.z);
+if(!_cpI){_cp.copy(v19cam.boot?cam.position:_pv);_cpI=1;v19cam.boot=1}_cp.lerp(_pv,1-Math.pow(.00001,dt));_cp.y=Math.max(_cp.y,GY(_cp.x,_cp.z,_cp.y)+1.1,diving?-99:SEA+.7);cam.position.copy(_cp);cam.lookAt(p.x,_fy+1.5*sz+lk*3,p.z);
 // dissolve only the crowns that block the line of sight
 const ax=_hv.x,ay=_hv.y,az=_hv.z,bx=cam.position.x-ax,by=cam.position.y-ay,bz=cam.position.z-az,bl=bx*bx+by*by+bz*bz||1;
 _fm.forEach(m=>{let ch=false;for(let k=0;k<m.arr.length;k++){const c=m.arr[k];const px=c.x-ax,pz=c.z-az;if(px*px+pz*pz>(back+c.r+4)*(back+c.r+4)){if(c.f>0){c.f=0;m.fa.array[k]=0;ch=true}continue}

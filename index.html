@@ -440,7 +440,7 @@ if(u.n==='Brachio'&&u.st==='graze')u.hd.rotation.z+=(Math.sin(time*.7)*.06)*dt;
 
 // ---------- input ----------
 let lookId=null,lx=0,ly=0,down=null,lookT=0;const PT=new Map();let pinchD=0;const cv=ren.domElement;
-// MIC-35 drag-to-walk: first finger drags toward a spot on the ground, a second finger (placed apart) looks, two fingers placed together pinch-zoom.
+// MIC-35 drag-to-walk: first finger drags toward a spot on the ground, a second finger (placed apart) looks, two fingers placed together pinch-zoom. MIC-122: with the joystick held, a screen finger looks.
 // The finger's screen spot is turned into a fixed world spot each time the finger moves, so the follow camera can't make the walk circle.
 const DR={id:null,sx:0,sy:0,on:false,live:false,pinch:false,x:0,z:0},PINCH_TOGETHER=150;
 function dragOn(){return S.move!=='stick'&&!window.__mgActive}
@@ -450,7 +450,7 @@ function dragSteer(ix,iz){if(!DR.on||!DR.live||paused||!dragOn()||Math.hypot(ix,
 cv.addEventListener('pointerdown',e=>{audio();down={x:e.clientX,y:e.clientY,t:performance.now()};PT.set(e.pointerId,{x:e.clientX,y:e.clientY});const drag=dragOn();
 if(PT.size===2){const a=[...PT.values()];pinchD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);down=null;
  if(drag){if(pinchD>PINCH_TOGETHER){pinchD=0;DR.pinch=false;if(lookId===null){lookId=e.pointerId;lx=e.clientX;ly=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}}}else{DR.pinch=true;DR.on=false;DR.live=false}}}
-else if(PT.size===1&&drag){DR.id=e.pointerId;DR.sx=e.clientX;DR.sy=e.clientY;DR.on=false;DR.live=false;DR.pinch=false}
+else if(PT.size===1&&drag){if(jp!==null){if(lookId===null){lookId=e.pointerId;lx=e.clientX;ly=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}}}else{DR.id=e.pointerId;DR.sx=e.clientX;DR.sy=e.clientY;DR.on=false;DR.live=false;DR.pinch=false}}
 if(!drag&&e.clientX>innerWidth*.35&&lookId===null){lookId=e.pointerId;lx=e.clientX;ly=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
 cv.addEventListener('pointermove',e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PT.size>=2&&(!dragOn()||DR.pinch)){const a=[...PT.values()],dd=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinchD>8&&dd>8){camDist=clamp(camDist*pinchD/dd,.6,1.8);S.cam.dist=camDist}pinchD=dd;return}
 if(e.pointerId===DR.id&&!DR.pinch&&dragOn()){if(!DR.on&&Math.hypot(e.clientX-DR.sx,e.clientY-DR.sy)>10){DR.on=true;down=null}if(DR.on)dragAim(e)}

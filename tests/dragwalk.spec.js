@@ -121,3 +121,21 @@ test('the MOVE button switches to JOYSTICK ONLY (drag-walking off) and back', as
   await page.evaluate(() => document.getElementById('cMove').click());
   await expect(btn).toHaveText(/DRAG YOUR FINGER/);
 });
+
+// MIC-122: with the left thumb on the joystick, the right thumb must look around (it used to be a walk finger that did nothing).
+test('right thumb looks around while the left thumb holds the joystick', async ({ page }) => {
+  await openGame(page);
+  await qa(page, 'tp', { x: -4, z: 12 });
+  await waitGame(page, 1);
+  const t = await touchRig(page);
+  const j = await page.evaluate(() => { const r = document.getElementById('joy').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  const y0 = (await qa(page, 'cam')).yaw;
+  await t.down(0, j.x, j.y - 20); // left thumb holds the stick
+  await t.down(1, 200, 400); // right thumb on the screen
+  for (let i = 1; i <= 10; i++) await t.move(1, 200 + i * 9, 400);
+  await waitGame(page, 0.5);
+  const y1 = (await qa(page, 'cam')).yaw;
+  await t.up(1);
+  await t.up(0);
+  expect(Math.abs(y1 - y0), 'the camera should turn with the right thumb').toBeGreaterThan(0.3);
+});

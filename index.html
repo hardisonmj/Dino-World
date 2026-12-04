@@ -1792,7 +1792,7 @@ addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProje
 try{const ic=document.createElement('canvas');ic.width=ic.height=180;const x=ic.getContext('2d');x.fillStyle='#8fc7e8';x.fillRect(0,0,180,180);x.font='110px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🦖',90,98);$('ati').href=ic.toDataURL('image/png')}catch(e){}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 // MIC-124: iOS Safari can still pinch-zoom the page (it ignores user-scalable=no). Block multi-finger page zoom, and if the page ends up zoomed anyway, snap it back.
-['gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+['gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
 {const vp=document.querySelector('meta[name=viewport]'),vv=window.visualViewport;if(vp&&vv)vv.addEventListener('resize',()=>{if(vv.scale>1.02){const c=vp.content;vp.content=c+',minimum-scale=1';setTimeout(()=>{vp.content=c},60)}})}
 // MIC-91: the welcome counts as seen the moment it shows, however it's closed (LET'S GO, Close or tapping the shade).
 const _welcome=()=>{if(!S.welcomed)setTimeout(()=>{if(S.welcomed)return;S.welcomed=1;save();panel('🦖','WELCOME TO DINO WORLD!','Explore the islands, discover dinosaurs, and make friends. Pet, feed, ride, and watch each dinosaur move in its own way!','LET’S GO!',()=>closeP())},500)};

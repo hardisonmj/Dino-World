@@ -18,6 +18,8 @@ test('on foot outdoors: the camera keeps its distance when you look down', async
     const now = await read();
     await shot(page, info, 'pitch ' + pitch);
     expect(now.dist, 'camera distance at pitch ' + pitch).toBeGreaterThan(base.dist * 0.8);
+    // MIC-123: outdoors a too-low (or bad saved) look angle snaps up so the camera stays above head height.
+    expect(await page.evaluate(() => __qa.cam().pitch), 'outdoor look angle at ' + pitch).toBeGreaterThanOrEqual(0);
   }
   expect(errors).toEqual([]);
 });

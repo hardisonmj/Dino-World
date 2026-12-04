@@ -841,8 +841,8 @@ villagers.forEach(v=>{let best=null,bd=9;dinos.forEach(d=>{const u=d.userData;if
 // ambient audio: crickets at night, water lapping near shore, daytime insects
 _aT-=dt;if(_aT<=0&&AC&&!S.muted){_aT=.35+_R()*.5;if(e<-.05&&!wet){const f=4200+_R()*500;blip(f,f*1.02,.07,'square',.008,6000)}else if(!wet&&dl>.6&&_R()<.25){const f=3000+_R()*600;blip(f,f*1.15,.14,'sawtooth',.006,5000)}
 if(gh>-.1&&!swim&&[[5,0],[-5,0],[0,5],[0,-5]].some(a=>H(p.x+a[0],p.z+a[1])<-.1))nburst(.5,.022,700)}
-// camera: speed FOV, stomp shake near big predators
-const sp=Math.hypot(smv.x,smv.z)*(rm>1.2?1:0);_fovK+=(65+(rm-1)*14*Math.min(1,sp*2)-_fovK)*Math.min(1,dt*3);let sh=0;dinos.forEach(d=>{const u=d.userData;if(u.d.carn&&u.d.sc!==.8&&u.n==='Rex'&&u.mov>.3){const k=d.position.distanceTo(p);if(k<16)sh=Math.max(sh,(1-k/16)*.09)}});
+// camera: speed FOV, stomp shake near big predators (not the one you are riding: MIC-50)
+const sp=Math.hypot(smv.x,smv.z)*(rm>1.2?1:0);_fovK+=(65+(rm-1)*14*Math.min(1,sp*2)-_fovK)*Math.min(1,dt*3);let sh=0;dinos.forEach(d=>{const u=d.userData;if(d!==mounted&&u.d.carn&&u.d.sc!==.8&&u.n==='Rex'&&u.mov>.3){const k=d.position.distanceTo(p);if(k<16)sh=Math.max(sh,(1-k/16)*.09)}});
 if(sh){cam.position.x+=Math.sin(time*37)*sh;cam.position.y+=Math.cos(time*41)*sh*.8}
 if(Math.abs(cam.fov-_fovK)>.05){cam.fov=_fovK;cam.updateProjectionMatrix()}
 // adaptive quality

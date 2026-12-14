@@ -1,4 +1,4 @@
-<!-- One ticket, one branch, one PR. Nobody merges without Michael's approval. -->
+<!-- One ticket, one branch, one PR. Michael or his stand-in merges (.claude/agents/owner-proxy.md). -->
 Linear: MIC-___
 
 ## What changed (player's view)

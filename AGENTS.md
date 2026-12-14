@@ -1,10 +1,16 @@
 # Dino World: notes for anyone working in this repo (Claude, Codex, humans)
 
-Browser 3D dinosaur game, Three.js, plain JavaScript, no build step. `index.html` is the game; `vendor/` holds Three.js; `assets/models/` holds the dinosaurs. Merges to `main` deploy to Netlify automatically (https://dino-world-cqfo.netlify.app). Work is tracked in Linear (project "Dino World"). Michael owns the game and approves every merge.
+Browser 3D dinosaur game, Three.js, plain JavaScript, no build step. `index.html` is the game; `vendor/` holds Three.js; `assets/models/` holds the dinosaurs. Merges to `main` deploy to Netlify automatically (https://dino-world-cqfo.netlify.app). Work is tracked in Linear (project "Dino World"). **Michael owns the game.** His stand-in (`.claude/agents/owner-proxy.md`) reviews and merges everything short of MAJOR; Michael approves the rest.
 
 ## Workflow
 - One Linear ticket → one branch → one PR. Branch names come from the Linear ticket.
 - Ask Michael first before: changing the stack or adding dependencies, removing a major feature, irreversible architecture changes, paid services, changing the vision or tone, adding ads.
+- **Story:** the Storyboard lead (`.claude/agents/storyboard.md`) owns `docs/STORYBOARD.md`. Once Michael approves a direction, feature tickets serve it. Bugs and performance work never wait for a scene.
+
+### Change control
+- **MINOR**, inside one system: proceed.
+- **MODERATE**, touches several systems: write the plan on the ticket, then build.
+- **MAJOR**, architecture, save format, gameplay direction, vision or tone: get Michael's approval, then build.
 
 ## Keep it lightweight (every pass, MIC-114)
 The game should stay as small and fast as possible with no loss of quality. On every ticket, before opening the PR:
@@ -15,11 +21,11 @@ The game should stay as small and fast as possible with no loss of quality. On e
 - Quality comes first: if a size cut changes how the game looks, feels or runs, don't ship it without Michael seeing screenshots.
 
 ## Definition of done (QA + UAT, MIC-64)
-A change is ready for Michael to merge only when all of these are true:
+A change is ready to merge only when all of these are true:
 1. **Tests:** the **QA / Game tests** GitHub check is green. New behavior comes with a test in `tests/`.
 2. **Real phone:** the PR preview loads on a real iPhone via BrowserStack, with screenshots of the changed scenes.
 3. **UAT sign-off:** the UAT Specialist (`.claude/agents/uat-specialist.md`) tested the acceptance criteria independently and posted **UAT: PASS** on the Linear ticket and the PR.
-4. **Michael** gets the confirmation and merges.
+4. **Merge:** by Michael or his stand-in (see `owner-proxy.md`).
 5. **After merge:** the **Live site smoke test** check on `main` is green.
 
 ## Running the tests

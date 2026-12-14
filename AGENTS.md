@@ -6,6 +6,7 @@ Browser 3D dinosaur game, Three.js, plain JavaScript, no build step. `index.html
 - One Linear ticket → one branch → one PR. Branch names come from the Linear ticket.
 - Ask Michael first before: changing the stack or adding dependencies, removing a major feature, irreversible architecture changes, paid services, changing the vision or tone, adding ads.
 - **Story:** the Storyboard lead (`.claude/agents/storyboard.md`) owns `docs/STORYBOARD.md`. Once Michael approves a direction, feature tickets serve it. Bugs and performance work never wait for a scene.
+- **Weekly review:** `.claude/agents/team-reviewer.md` scores each role 0-100. Below 70 means fire and rehire, which Michael approves.
 
 ### Change control
 - **MINOR**, inside one system: proceed.

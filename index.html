@@ -79,7 +79,7 @@ html,body{background:#102a30;font-family:Inter,ui-sans-serif,system-ui,-apple-sy
 <div id="oxy" style="display:none;position:fixed;z-index:5;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(-50%);background:#eafaff;border:3px solid #24334b;border-radius:14px;padding:5px 12px;font-weight:900;color:#24334b">🫧 AIR <span id="airv">30</span>s</div><div id="hint">Explore the wild · Raise companions · Discover Frostfall · Build your sanctuary</div>
 <div class="pop" id="tray"><button data-b="tree">🌳<small>1⭐</small></button><button data-b="rock">🪨<small>1⭐</small></button><button data-b="home">🏡<small>3⭐</small></button><button data-b="pond">💧<small>2⭐</small></button><button data-b="fence">🪵<small>1⭐</small></button><button data-b="flower">🌼<small>1⭐</small></button><button data-b="habitat">🏡<small>5⭐</small></button><button data-b="undo">↩️<small>undo</small></button></div>
 <div id="shade"></div><div class="pop" id="panel"><div class="e" id="pe"></div><h2 id="pt"></h2><p id="pm"></p><button id="pa"></button><button id="pc" style="background:var(--mint)">Close</button></div><div class="pop" id="toast"></div>
-<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js"}}</script>
 <script type="module">import * as THREE from 'three';window.THREE=THREE;</script>
 <script type="module">if(!window.THREE){document.getElementById('lm').textContent='Could not load the 3D engine. Check your connection and reload.'}</script>
 <script type="module">
@@ -221,49 +221,14 @@ function makeAvatar(){
  return g;
 }
 const pl=makeAvatar();sc.add(pl);
-// CINEMATIC PLAYER: load an animated, textured human model; keep the lightweight
-// procedural avatar as a fallback for offline/mobile environments.
-let playerMixer=null,playerActions={},playerAction='';
-async function loadCinematicPlayer(){
- try{
-  const mod=await import('./vendor/three/examples/jsm/loaders/GLTFLoader.js');
-  const loader=new mod.GLTFLoader();
-  const asset=await loader.loadAsync('https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMan/glTF-Binary/CesiumMan.glb');
-  const model=asset.scene;
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-  const box=new T.Box3().setFromObject(model),height=box.max.y-box.min.y;
-  model.scale.setScalar(2.25/height);model.position.y=-box.min.y*model.scale.y;
-  // The sample faces +Z; retain the game's forward convention.
-  model.rotation.y=0;pl.add(model);pl.userData.cinematicModel=model;if(typeof applyExplorerStyle==='function')applyExplorerStyle();
-  // Hide the low-poly placeholder, but retain its rig for fallback combat controls.
-  pl.userData.to.visible=false;pl.userData.legs.forEach(x=>x.visible=false);
-  playerMixer=new T.AnimationMixer(model);
-  asset.animations.forEach(clip=>{playerActions[clip.name.toLowerCase()]=playerMixer.clipAction(clip)});
-  const idle=Object.keys(playerActions).find(k=>k.includes('idle'))||Object.keys(playerActions)[0];
-  if(idle){playerActions[idle].play();playerAction=idle;}
-  // Put the sword in the model's right hand when a hand bone is available.
-  let hand=null;model.traverse(o=>{if(!hand&&o.isBone&&/right.*hand|hand.*right/i.test(o.name))hand=o;});
-  if(hand){hand.add(sword);sword.position.set(0,-.02,.04);sword.rotation.set(0,0,-.15);}
-  console.info('Cinematic player model loaded.');
- }catch(err){console.warn('Cinematic player unavailable; using fallback avatar.',err);}
-}
 function updatePlayerAnimation(moving,riding,dt){
- if(!playerMixer){
-  const t=performance.now()*.001, swing=moving?Math.sin(t*(rm>1.35?10:6.5))*.48:0;
-  pl.userData.legs.forEach((l,i)=>{l.rotation.x=riding?-1.0:(i===0?swing:-swing);l.userData.shin.rotation.x=moving?Math.max(0,-swing)*.45:0;});
-  pl.userData.arms.forEach((a,i)=>{if(time<swordUntil||time<punchUntil)return;a.rotation.x=riding?-.35:(i===0?-swing*.65:swing*.65);a.rotation.z=i===0?.08:-.08;});
-  pl.userData.to.rotation.z=moving?Math.sin(t*(rm>1.35?10:6.5))*.025:0;
-  return;
- }
- playerMixer.update(dt);
- const want=riding?'ride':moving?(rm>1.35?'run':'walk'):'idle';
- let key=want==='idle'?Object.keys(playerActions).find(k=>k.includes('idle')):want==='ride'?Object.keys(playerActions).find(k=>/(sit|ride)/.test(k)):Object.keys(playerActions).find(k=>k.includes(want));
- if(!key&&want!=='idle'&&want!=='ride')key=Object.keys(playerActions).find(k=>k.includes('walk'))||Object.keys(playerActions)[0];
- if(key&&key!==playerAction){const next=playerActions[key];next.reset().fadeIn(.22).play();if(playerActions[playerAction])playerActions[playerAction].fadeOut(.22);playerAction=key;}
- if(!key&&playerAction){playerActions[playerAction]?.fadeOut(.18);playerAction='';}
+ const t=performance.now()*.001, swing=moving?Math.sin(t*(rm>1.35?10:6.5))*.48:0;
+ pl.userData.legs.forEach((l,i)=>{l.rotation.x=riding?-1.0:(i===0?swing:-swing);l.userData.shin.rotation.x=moving?Math.max(0,-swing)*.45:0;});
+ pl.userData.arms.forEach((a,i)=>{if(time<swordUntil||time<punchUntil)return;a.rotation.x=riding?-.35:(i===0?-swing*.65:swing*.65);a.rotation.z=i===0?.08:-.08;});
+ pl.userData.to.rotation.z=moving?Math.sin(t*(rm>1.35?10:6.5))*.025:0;
 }
 // Local sculpted explorer is used to avoid external character-model failures.
-// Sword prop attached to the player's right hand (procedural fallback; moved to hand bone when available).
+// Sword prop attached to the player's right hand (procedural fallback).
 const sword=new T.Group();const blade=new T.Mesh(new T.BoxGeometry(.13,1.05,.09),M(0xc9e5f4));blade.position.y=.58;sword.add(blade);const guard=new T.Mesh(new T.BoxGeometry(.48,.12,.16),M(0xd5a83d));guard.position.y=.08;sword.add(guard);const grip=new T.Mesh(new T.CylinderGeometry(.07,.07,.34,8),M(0x68452f));grip.position.y=-.14;sword.add(grip);sword.position.set(.08,-.52,.2);sword.rotation.z=-.25;pl.userData.arms[1].add(sword);
 let sx=0,sz=13;for(let z=13;z<28;z++){if(H(0,z)>.7){sz=z;break}}pl.position.set(sx,H(sx,sz),sz);
 pl.rotation.y=Math.PI;let yaw=0,pitch=.16,vy=0,jumping=false,view='third',mv={x:0,z:0},keys={},time=0,stepT=0;
@@ -581,7 +546,7 @@ else if(Math.floor(before/25)!==Math.floor(h.comfort/25))save()}}
 
 $('credits').onclick=()=>panel('🎨','3D MODEL CREDITS',`Dinosaur models by vinish.dev. Licensed under Creative Commons Attribution 4.0 (CC BY 4.0). The model files ship with the game.
 
-Explorer walking model: CesiumMan by Cesium (CC BY 4.0), from the Khronos glTF Sample Assets.\n\nDetailed animated models: T. rex, Triceratops, Stegosaurus, Brachiosaurus, Ankylosaurus, Parasaurolophus, Velociraptor and Pteranodon.
+Detailed animated models: T. rex, Triceratops, Stegosaurus, Brachiosaurus, Ankylosaurus, Parasaurolophus, Velociraptor and Pteranodon.
 
 If an asset cannot load, the game keeps its built-in dinosaur model.`,'GOT IT',closeP);
 
@@ -610,7 +575,7 @@ birdT-=dt;if(birdT<=0){birdT=4+rnd()*6;if(dl>.6&&!wet&&AC){const f=2200+rnd()*90
 const explorerGear=new T.Group();pl.add(explorerGear);explorerGear.visible=false;const pack=new T.Mesh(new T.BoxGeometry(.62,.72,.32),M(0x9b6b3e));pack.position.set(0,1.05,-.43);explorerGear.add(pack);const packTop=new T.Mesh(new T.BoxGeometry(.48,.18,.34),M(0xc79b5b));packTop.position.set(0,1.43,-.43);explorerGear.add(packTop);
 const jacketMaterial=M(S.outfit.shirt),jacket=new T.Mesh(new T.CapsuleGeometry(.37,.64,4,9),jacketMaterial);jacket.position.set(0,1.15,.015);jacket.scale.set(.9,1,.72);jacket.castShadow=true;pl.add(jacket);jacket.visible=false;const explorerHat=new T.Group();const hatBrim=new T.Mesh(new T.CylinderGeometry(.48,.48,.09,16),M(0x7a5936));hatBrim.position.y=.30;explorerHat.add(hatBrim);const hatTop=new T.Mesh(new T.CylinderGeometry(.31,.36,.42,12),M(0xb48a4d));hatTop.position.y=.53;explorerHat.add(hatTop);pl.userData.head.add(explorerHat);explorerHat.visible=!!S.outfit.hat;
 const shirtPalette=[0x2674b9,0x3f8056,0xb65c42,0x6f5a9d,0xd1a64f,0x34424b],skinPalette=[0xd99a68,0x9d6547,0xf0c49a,0x70442f];
-function applyExplorerStyle(){const m=pl.userData.materials;if(m){m.shirt.color.setHex(S.outfit.shirt);m.skin.color.setHex(S.outfit.skin)}if(pl.userData.cinematicModel){pl.userData.cinematicModel.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){/* subtle tint keeps the downloaded model's texture detail */o.material.color.multiplyScalar(1)}})}explorerHat.visible=!!S.outfit.hat;pack.visible=true;jacket.visible=false;jacketMaterial.color.setHex(S.outfit.shirt);save()}
+function applyExplorerStyle(){const m=pl.userData.materials;if(m){m.shirt.color.setHex(S.outfit.shirt);m.skin.color.setHex(S.outfit.skin)}explorerHat.visible=!!S.outfit.hat;pack.visible=true;jacket.visible=false;jacketMaterial.color.setHex(S.outfit.shirt);save()}
 function customizeExplorer(){let si=Math.max(0,shirtPalette.indexOf(S.outfit.shirt)),ki=Math.max(0,skinPalette.indexOf(S.outfit.skin));const show=()=>panel('🧢','EXPLORER STYLE','Choose an outfit color and explorer look. Your choices are saved automatically.\n\nShirt: '+(si+1)+' / '+shirtPalette.length+'\nSkin tone: '+(ki+1)+' / '+skinPalette.length+'\nHat: '+(S.outfit.hat?'ON':'OFF'),'NEXT LOOK',()=>{si=(si+1)%shirtPalette.length;ki=(ki+1)%skinPalette.length;S.outfit.shirt=shirtPalette[si];S.outfit.skin=skinPalette[ki];S.outfit.hat=(S.outfit.hat+1)%2;applyExplorerStyle();show()});show()}
 $('customize').onclick=customizeExplorer;applyExplorerStyle();
 // VERSION 13 — Selectable baby companion with follow/stay commands.
@@ -638,7 +603,6 @@ const des=Math.atan2(wxd,wzd),_td=((((des-pl.rotation.y+Math.PI*3)%(Math.PI*2))-
 stepT-=dt;if(stepT<=0&&!jumping&&!swim){stepT=.46;nburst(.07,wade?.09:.05,wade?1100:(gh<.3?950:gh>3?2200:(wx==='rain'||wx==='storm')?600:320))}}
 else{hold=0;rm=1;ranT=0;const u=pl.userData;u.legs.forEach(l=>l.rotation.x*=.75);u.arms.forEach(a=>a.rotation.x*=.75)}
 updatePlayerAnimation(len>.08&&!mounted,mounted!==null,dt);
-if(pl.userData.cinematicModel){const cm=pl.userData.cinematicModel;cm.position.y=pl.userData.cinematicModel.position.y+(mounted?0:Math.sin(time*(len>.08?10:2))*(len>.08?.025:.008));if(mounted){cm.rotation.x=-.08;cm.rotation.z=Math.sin(time*5)*.025}else{cm.rotation.x=0;cm.rotation.z=0}}
 if(time<swordUntil){pl.userData.arms[1].rotation.x=-2.25;pl.userData.arms[1].rotation.z=-.85;if(!swordHitDone){swordHitDone=true;combatHit()}}else if(time<punchUntil){pl.userData.arms[1].rotation.x=-1.9;pl.userData.arms[1].rotation.z=-.3;if(!hitDone){const fw0=new T.Vector3(Math.sin(pl.rotation.y),0,Math.cos(pl.rotation.y));const tg=dinos.find(d=>{if(d===mounted||d.userData.fall>time)return false;const v=d.position.clone().sub(pl.position);v.y=0;const L=v.length();return L<3.6*Math.max(1,d.userData.s*.8)&&v.normalize().dot(fw0)>.1});if(tg){hitDone=true;const u=tg.userData;u.fall=time+3.2;u.fdir=Math.random()<.5?1:-1;u.st='fallen';nburst(.25,.3,400);blip(180,60,.4,'sawtooth',.1,500);toast('😵 '+u.n+' toppled over!')}}}else pl.userData.arms[1].rotation.z*=.7;
 // Villagers patrol their home area, pursue the player when challenged, and counterattack.
 villagers.forEach(v=>{const u=v.userData,dx=pl.position.x-v.position.x,dz=pl.position.z-v.position.z,dist=Math.hypot(dx,dz);if(u.downUntil>time){v.rotation.x+=(1.25-v.rotation.x)*Math.min(1,dt*8);return}if(v.rotation.x>.02)v.rotation.x*=.8;

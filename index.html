@@ -528,7 +528,7 @@ else{for(let i=0;i<3;i++){const f=new T.Mesh(SG,M(fc[i]));f.scale.setScalar(.22)
 sc.add(g);if(ob)OB.push(ob);return{g,ob,k,x,z}}
 S.built.forEach(b=>built.push(mk(b.kind,b.x,b.z)));S.habitats=S.habitats||[];
 function tap(e){if($('panel').style.display==='block'||e.target.closest('button'))return;mvv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);rc.setFromCamera(mvv,cam);
-if(!(bmode&&bkind)&&tapMove(e,rc))return;
+if(!(bmode&&bkind)&&tapTalk(rc))return;
 if(bmode&&bkind){const h=rc.intersectObjects(lands)[0];if(!h)return;const x=Math.round(h.point.x),z=Math.round(h.point.z);if(H(x,z)<.2){toast('Too wet to build here!');return}if(S.stars<COST[bkind]){toast('Find more eggs to earn stars!');return}S.stars-=COST[bkind];built.push(mk(bkind,x,z));S.built.push({kind:bkind,x,z});if(bkind==='habitat')S.habitats.push({x,z,assigned:[]});save();hud();toast('Nice building! 🏡');return}
 const h=rc.intersectObjects(dinos,true)[0];if(h){let o=h.object;while(o.parent!==sc)o=o.parent;const u=o.userData,key=u.baby?'Baby '+u.n:u.n,b=S.bond[key]||0;panel('🦕',key,'Bond level '+Math.floor(b/3)+'  '+'❤️'.repeat(b%3)+'🤍'.repeat(2-b%3)+'\n'+(u.d.carn?'Looks fierce, but loves a good scratch!':'A gentle plant-eater.'),'🤝 PET',()=>{if(o.position.distanceTo(pl.position)<8){petDino(o);closeP()}else{toast('Walk closer first!');closeP()}})}}
 $('build').onclick=()=>{bmode=!bmode;$('tray').style.display=bmode?'block':'none';$('build').textContent=bmode?'✖ DONE':'🏗️ BUILD';bkind=null};
@@ -626,15 +626,15 @@ function frontierEffects(dt){const nearSnow=Math.hypot(pl.position.x,pl.position
 
 // ---------- main loop ----------
 // MIC-61: on-foot movement tuning in one place. Walk was 8 m/s, run 14, turn 2.6 rad/s, camera chase up to 4.2 rad/s.
-const WALK={slow:3.2,normal:4.4,fast:6},MOVE={run:1.5,turn:1.6,tapTurn:5,camRate:6,camMax:2.6};
+const WALK={slow:3.2,normal:4.4,fast:6},MOVE={run:1.5,turn:1.6,camRate:6,camMax:2.6};
 const walkSp=()=>WALK[S.walk]||WALK.slow; // MIC-63: SLOW is the default
 let hold=0,rm=1,ranT=0;
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.04,(now-last)/1000);last=now;if(paused)return;time+=dt;atmos(dt);
-smv.x+=(IN.x-smv.x)*Math.min(1,dt*(Math.hypot(IN.x,IN.z)>.05?7:12));smv.z+=(IN.z-smv.z)*Math.min(1,dt*(Math.hypot(IN.x,IN.z)>.05?7:12));let mx=smv.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mz=smv.z+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(mx,mz),p=pl.position,_fi=(frame.mx=mx,frame.mz=mz,frame.len=len),_bk=view==='third'&&!TM.on&&!mounted&&mz>.35&&Math.abs(mx)<mz*.6,gh=H(p.x,p.z),depth=SEA-gh,swim=depth>.9,wade=!swim&&depth>.25;
+smv.x+=(IN.x-smv.x)*Math.min(1,dt*(Math.hypot(IN.x,IN.z)>.05?7:12));smv.z+=(IN.z-smv.z)*Math.min(1,dt*(Math.hypot(IN.x,IN.z)>.05?7:12));let mx=smv.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mz=smv.z+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(mx,mz),p=pl.position,_fi=(frame.mx=mx,frame.mz=mz,frame.len=len),_bk=view==='third'&&!mounted&&mz>.35&&Math.abs(mx)<mz*.6,gh=H(p.x,p.z),depth=SEA-gh,swim=depth>.9,wade=!swim&&depth>.25;
 if(len>.6)hold+=dt;else hold=Math.max(0,hold-dt*2);rm=(sprintLock?MOVE.run:1+clamp((hold-2)/1,0,1)*(MOVE.run-1));if(exhausted)rm=1;if(hold>3&&!ranT){ranT=1;toast('🏃 Running!')}
 if(len>.08&&!window.__mgNoMove){if(len>1){mx/=len;mz/=len}const wxd=mx*Math.cos(yaw)+mz*Math.sin(yaw),wzd=-mx*Math.sin(yaw)+mz*Math.cos(yaw),sp=(_bk?.6:1)*walkSp()*(swim?.55:wade?.72:1)*(swim?1:rm)*clamp(1-(H(p.x+wxd,p.z+wzd)-gh)*.4,.55,1.2);if(mounted){const m=mounted,mu=m.userData,s2=(mu.rv=(mu.rv||0)+((4+mu.d.w*2.2)*rm*waterK(m)-(mu.rv||0))*Math.min(1,dt*(3.2/Math.max(.8,mu.s)))),nx=m.position.x+wxd*s2*dt,nz=m.position.z+wzd*s2*dt;{m.position.x=clamp(nx,-115,115);m.position.z=clamp(nz,-115,115);if(!mu.d.fly){collide(m.position,.9*mu.s);boxCollide(m.position,.9*mu.s)}}m.rotation.y+=((((Math.atan2(wxd,wzd)-Math.PI/2-m.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*(7-2.8*clamp((mu.s-.8)/.5,0,1))));mu.rs=s2}else{if(p.x>ROOMX){p.x+=wxd*sp*dt;p.z+=wzd*sp*dt}else{p.x=clamp(p.x+wxd*sp*dt,-115,115);p.z=clamp(p.z+wzd*sp*dt,-115,115)}collide(p,.5);boxCollide(p,.42)}
-const des=Math.atan2(wxd,wzd),_td=((((des-pl.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*10)),_tc=view!=='third'?9:(TM.on?MOVE.tapTurn:MOVE.turn)*dt;if(!_bk)pl.rotation.y+=clamp(_td,-_tc,_tc);const sw=Math.sin(time*(swim?6:7*rm))*(swim?.4:.55),u=pl.userData;u.legs.forEach((l,i)=>l.rotation.x=i?-sw:sw);u.arms.forEach((a,i)=>a.rotation.x=(i?sw:-sw)*.7);
+const des=Math.atan2(wxd,wzd),_td=((((des-pl.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*10)),_tc=view!=='third'?9:MOVE.turn*dt;if(!_bk)pl.rotation.y+=clamp(_td,-_tc,_tc);const sw=Math.sin(time*(swim?6:7*rm))*(swim?.4:.55),u=pl.userData;u.legs.forEach((l,i)=>l.rotation.x=i?-sw:sw);u.arms.forEach((a,i)=>a.rotation.x=(i?sw:-sw)*.7);
 stepT-=dt;if(stepT<=0&&!jumping&&!swim){stepT=.46;nburst(.07,wade?.09:.05,wade?1100:(gh<.3?950:gh>3?2200:(wx==='rain'||wx==='storm')?600:320))}}
 else{hold=0;rm=1;ranT=0;const u=pl.userData;u.legs.forEach(l=>l.rotation.x*=.75);u.arms.forEach(a=>a.rotation.x*=.75)}
 updatePlayerAnimation(len>.08&&!mounted,mounted!==null,dt);
@@ -895,7 +895,7 @@ function v19pre(dt){if(!dt)return;
 let ix=mv.x,iz=mv.z;const mg=Math.hypot(ix,iz);if(mg<.15){ix=0;iz=0}else{const k=Math.pow((mg-.15)/.85,1.15)/mg;ix*=k;iz*=k}
 try{const gp=(navigator.getGamepads&&navigator.getGamepads()||[]).find(g=>g&&g.connected);if(gp){const ax=gp.axes[0]||0,ay=gp.axes[1]||0;if(Math.hypot(ax,ay)>.2){ix=ax;iz=ay}const rx=gp.axes[2]||0,ry=gp.axes[3]||0;if(Math.abs(rx)>.15){yaw+=rx*dt*2.6*S.cam.sens;lookT=time}if(Math.abs(ry)>.15)pitch=clamp(pitch+ry*dt*1.6*S.cam.sens*(S.cam.inv?-1:1),-1,.9);
 const bt=gp.buttons.map(b=>b.pressed);const e=(i,f)=>{if(bt[i]&&!_gb[i])f();_gb[i]=bt[i]};e(0,jump);e(2,doPunch);e(3,mount);e(1,()=>{if(!doInteract()){const d=nearest(7);if(d)petDino(d)}});sprintLock=!!bt[10]||sprintLock&&!bt[11]}}catch(e){}
-if(autoRun&&!ix&&!iz)iz=-1;{const _t=tapSteer(ix,iz,dt);if(_t){ix=_t[0];iz=_t[1]}}{const _d=dragSteer(ix,iz);if(_d){ix=_d[0];iz=_d[1]}}IN.x=clamp(ix,-1,1);IN.z=clamp(iz,-1,1);
+if(autoRun&&!ix&&!iz)iz=-1;{const _d=dragSteer(ix,iz);if(_d){ix=_d[0];iz=_d[1]}}IN.x=clamp(ix,-1,1);IN.z=clamp(iz,-1,1);
 // stamina
 const mag=Math.hypot(smv.x,smv.z),sprinting=mag>.4&&rm>1.3;if(sprinting){stam=Math.max(0,stam-16*dt);stamDelay=.8;if(stam<=0&&!exhausted){exhausted=true;toast('😮‍💨 Out of breath — catch your breath!')}}else{stamDelay-=dt;if(stamDelay<=0)stam=Math.min(100,stam+(mag>.1?12:22)*dt)}if(exhausted&&stam>=30)exhausted=false;
 // stuck detection (player or mount)
@@ -1170,7 +1170,7 @@ function usePortal(d){if(time<_portT)return;if(mounted){toast('🦕 Hop off your
  const t=d.pair,inward=d.portal==='in',n=doorNormal(t,inward),p=pl.position,ox=p.x,oz=p.z;_portT=time+1.2;
  const off=inward?1.3:2.2,x=t.cx+n[0]*off,z=t.cz+n[1]*off;p.set(x,t.y,z);vy=0;jumping=false;
  yaw=Math.atan2(-n[0],-n[1]);pl.rotation.y=Math.atan2(n[0],n[1]);
- try{cancelTap()}catch(e){}
+ 
  _cpI=0;v19cam.boot=0;qfade();blip(240,320,.16,'triangle',.05,900);
  // following baby dinos come along
  for(const g of dinos){const u=g.userData;if(!u.baby||u.stayPoint)continue;if(Math.hypot(g.position.x-ox,g.position.z-oz)<14){g.position.set(x+n[0]*1.2,H(x,z),z+n[1]*1.2)}}
@@ -1607,7 +1607,7 @@ function ambSmooth(dt){const wantI=INSIDE&&INT?1:0,wantU=INSIDE&&INT&&INT.floor<
 hemi.intensity*=1-.38*_inK*(1-_ugK)-.72*_ugK;sun.intensity*=1-.3*_inK*(1-_ugK)-1*_ugK;if(_ugK>.003){sc.fog.color.lerp(_ugC,_ugK);sc.fog.near+=(3-sc.fog.near)*_ugK;sc.fog.far+=(30-sc.fog.far)*_ugK}}
 const _ugC=new T.Color(0x14100d);
 let _lkT=0,_lmx=0,_lmz=0;
-function followCam(dt){if(view!=='third'||paused||!dt||_fpK>.02)return;if(lookId!==null||time-lookT<.6)return;const tgt=pl.rotation.y+PI;let df=((tgt-yaw+PI*3)%(PI*2))-PI;const mx=frame.mx||0,mz=frame.mz||0,moving=(frame.len||0)>.08||TM.on||(mounted&&mounted.userData.mov>.12);const rate=moving?(mounted?14:MOVE.camRate):(time-lookT>1.5?2.2:0),maxW=mounted?3.4:MOVE.camMax;yaw+=clamp(df*Math.min(1,dt*rate),-maxW*dt,maxW*dt)}
+function followCam(dt){if(view!=='third'||paused||!dt||_fpK>.02)return;if(lookId!==null||time-lookT<.6)return;const tgt=pl.rotation.y+PI;let df=((tgt-yaw+PI*3)%(PI*2))-PI;const mx=frame.mx||0,mz=frame.mz||0,moving=(frame.len||0)>.08||(mounted&&mounted.userData.mov>.12);const rate=moving?(mounted?14:MOVE.camRate):(time-lookT>1.5?2.2:0),maxW=mounted?3.4:MOVE.camMax;yaw+=clamp(df*Math.min(1,dt*rate),-maxW*dt,maxW*dt)}
 function ambientTick(dt){_ambT-=dt;if(_ambT>0)return;_ambT=2.4+Math.random()*2;if(INSIDE||paused)return;const p=pl.position;for(const b of A20){if(!b.vis)continue;const d=Math.hypot(p.x-(b.fr.x0+b.fr.x1)/2,p.z-(b.fr.z0+b.fr.z1)/2);if(d>20||!(b.awake>0))continue;if(b.def.id==='tavern'&&b.awake>1)nburst(.6,.025,420);if(b.def.id==='castle'){const sm=NPCL.find(n=>n.def.role==='blacksmith');if(sm&&sm.act==='work'&&sm.arrived&&sm.active)blip(1100,800,.07,'square',.025,2500)}}}
 // smoke puffs
 const SMK=[];function smokeTick(dt){for(const b of A20){if(!b.smoke||!b.vis)continue;if(!b.puffs){b.puffs=[];for(let i=0;i<6;i++){const m=new T.Mesh(new T.SphereGeometry(.28,6,5),new T.MeshBasicMaterial({color:0xcfd2d4,transparent:true,opacity:0,depthWrite:false,fog:true}));m.visible=false;sc.add(m);b.puffs.push({m,t:i/6})}}
@@ -1638,79 +1638,18 @@ dinos.forEach((d,i)=>{const u=d.userData;if(u.baby||u.d.fly||d===mounted||u.fall
  if(!u.d.carn&&u.st!=='sleep'){for(const o of dinos){const w=o.userData;if(!w.d.carn||w.baby||w.d.fly||w.fall>time)continue;const k=o.position.distanceTo(d.position);if(k<13&&Math.random()<.5){const fx=d.position.x-o.position.x,fz=d.position.z-o.position.z,fl=Math.hypot(fx,fz)||1,nx=d.position.x+fx/fl*9,nz=d.position.z+fz/fl*9;if(H(nx,nz)>.6){u.tgt={x:nx,z:nz};u.st='go';u.after='idle';u.t=3}break}}}})}
 // ---------- main per-frame hook ----------
 let _clkT=0;function v20(dt){if(!dt||dt>.2)return;try{streamTick(dt);insideTick(dt);doorsTick(dt);npcsTick(dt);lightsTick(dt);smokeTick(dt);eventsTick(dt);_socT-=dt;if(_socT<=0){_socT=1.2;socialTick()}dinoTick(dt);ambientTick(dt);nestTick(dt);homeTick(dt)}catch(e){if(!v20.err){v20.err=1;console.warn('v20',e)}}
-try{ambSmooth(dt);lightsSmooth(dt);followCam(dt);tapMarkTick(dt)}catch(e){}
+try{ambSmooth(dt);lightsSmooth(dt);followCam(dt)}catch(e){}
 v20cam(dt);_uiT-=dt;if(_uiT<=0){_uiT=.15;uiTick()}_saveT-=dt;if(_saveT<=0){_saveT=20;if(_dirty||true)persist20()}}
 function uiTick(){const b=$('int20'),it=DLG&&DLG.style.display==='block'?null:findInteract();if(DLG&&DLG.style.display==='block'){const id=DLG.dataset.n,n=NPCL.find(x=>x.def.id===id);if(!n||Math.hypot(n.g.position.x-pl.position.x,n.g.position.z-pl.position.z)>6)closeDlg()}
 if(it){let l=it.label();if(it.door&&it.door.b&&it.door.front&&it.door.b.occ)l+=' · '+it.door.b.occ;b.textContent=l+(matchMedia('(pointer:fine)').matches?'  [E]':'');b.style.display='block'}else b.style.display='none';
 if(!_clkT||time-_clkT>.5){_clkT=time;const c=$('clk20');if(c){const h=hour(),ph=h<5?'🌙 Night':h<8?'🌅 Sunrise':h<12?'☀️ Morning':h<17?'🌞 Afternoon':h<20?'🌇 Sunset':'🌙 Evening';c.textContent=ph+' · '+hLabel(h)+' · Day '+(Math.floor(absH()/24)+1)}}}
-// ---------- tap-to-move (touch a point, the character walks there) ----------
-const TM={on:false,x:0,z:0,y:0,path:[],npc:null,t0:0,stuck:0,mark:null,doorT:0,lx:0,lz:0};
-const _tp=new T.Vector3();
-// MIC-104: tap-to-walk is switched off for now (Michael's call). Flip TAP_WALK to true to bring it back; the code is all still here.
-const TAP_WALK=false;
-function ctrlMode(){return TAP_WALK?(S.ctrl||'both'):'stick'}
+// ---------- taps and drags on the world ----------
 function groundAt(rc){const o=rc.ray.origin,d=rc.ray.direction;const st=.6;let lx=o.x,ly=o.y,lz=o.z;
  for(let s=0;s<300;s++){const px=lx+d.x*st,py=ly+d.y*st,pz=lz+d.z*st;if(py<=GY(px,pz,py)+.05){let a=[lx,ly,lz],b=[px,py,pz];for(let k=0;k<7;k++){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];if(m[1]<=GY(m[0],m[2],m[1])+.05)b=m;else a=m}return{x:b[0],y:GY(b[0],b[2],b[1]),z:b[2]}}lx=px;ly=py;lz=pz}return null}
-function floorOf(x,y,z){for(const b of A20)if(x>b.fr.x0&&x<b.fr.x1&&z>b.fr.z0&&z<b.fr.z1&&y>b.fyMin&&y<b.fyMax)return{b,f:Math.round((y-b.base)/FH20)};return null}
-function floorIn(x,y,z){const f=floorOf(x,y,z);if(f)return f;for(const b of A20)if(x>b.bx0&&x<b.bx1&&z>b.bz0&&z<b.bz1&&Math.abs(y-b.base)<2.2)return{b,f:Math.round((y-b.base)/FH20)};return null}
-function navNear(x,z,f,indoor){let best=null,bd=1e9;for(const k in NAVN){const n=NAVN[k];if(indoor){if(!n.b||n.f!==f)continue}else if(n.b)continue;const d=Math.hypot(n.x-x,n.z-z);if(d<bd){bd=d;best=k}}return best}
-
-function gridPath(x0,z0,x1,z1){const pad=14;let minx=Math.floor(Math.min(x0,x1)-pad),maxx=Math.ceil(Math.max(x0,x1)+pad),minz=Math.floor(Math.min(z0,z1)-pad),maxz=Math.ceil(Math.max(z0,z1)+pad);let W=maxx-minx+1,Hh=maxz-minz+1;if(W*Hh>26000)return null;
- const obs=OB.filter(o=>o.x>minx-3&&o.x<maxx+3&&o.z>minz-3&&o.z<maxz+3),blk=new Uint8Array(W*Hh),wc=new Uint8Array(W*Hh);
- for(let j=0;j<Hh;j++)for(let i=0;i<W;i++){const x=minx+i,z=minz+j;const hh=H(x,z);let b=hh<SEA-.75||inBldg(x,z,.9);wc[j*W+i]=hh<SEA-.2?3:1;if(!b)for(const o of obs)if(Math.hypot(o.x-x,o.z-z)<o.r+.65){b=true;break}blk[j*W+i]=b?1:0}
- const idx=(x,z)=>(Math.round(z)-minz)*W+(Math.round(x)-minx),inb=(i,j)=>i>=0&&j>=0&&i<W&&j<Hh;
- const free=(x,z)=>{let i=Math.round(x)-minx,j=Math.round(z)-minz;if(inb(i,j)&&!blk[j*W+i])return[i,j];for(let r=1;r<=5;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const a=i+di,b=j+dj;if(inb(a,b)&&!blk[b*W+a])return[a,b]}return null};
- const s=free(x0,z0),g=free(x1,z1);if(!s||!g)return null;
- const N=W*Hh,gs=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),closed=new Uint8Array(N),open=[];const si=s[1]*W+s[0],gi=g[1]*W+g[0];gs[si]=0;open.push([0,si]);
- const hf=(i,j)=>{const dx=Math.abs(i-g[0]),dz=Math.abs(j-g[1]);return Math.max(dx,dz)+.414*Math.min(dx,dz)};
- let found=false,it=0;while(open.length&&it++<40000){let bi=0;for(let k=1;k<open.length;k++)if(open[k][0]<open[bi][0])bi=k;const[,cur]=open.splice(bi,1)[0];if(closed[cur])continue;closed[cur]=1;if(cur===gi){found=true;break}const ci=cur%W,cj=(cur/W)|0;
-  for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const a=ci+di,b=cj+dj;if(!inb(a,b)||blk[b*W+a])continue;if(di&&dj&&(blk[cj*W+a]||blk[b*W+ci]))continue;const ni=b*W+a,ng=gs[cur]+(di&&dj?1.414:1)*wc[ni];if(ng<gs[ni]){gs[ni]=ng;from[ni]=cur;open.push([ng+hf(a,b),ni])}}}
- if(!found)return null;const pts=[];for(let c=gi;c!==-1;c=from[c])pts.push([minx+c%W,minz+((c/W)|0)]);pts.reverse();
- const los=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(d*2);for(let k=0;k<=n;k++){const t=n?k/n:0,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;const i=Math.round(x)-minx,j=Math.round(z)-minz;if(!inb(i,j)||blk[j*W+i])return false}return true};
- const out=[];let cur=pts[0],k=0;while(k<pts.length-1){let far=k+1;for(let m=pts.length-1;m>k;m--)if(los(pts[k],pts[m])){far=m;break}out.push(pts[far]);k=far}
- return out.map(q=>({x:q[0],z:q[1]}))}
-function setDest(x,z,y,npc){const p=pl.position;TM.on=true;TM.x=x;TM.z=z;TM.y=y;TM.npc=npc||null;TM.path=[];TM.stuck=0;TM.t0=time;TM.lx=p.x;TM.lz=p.z;TM.rp=0;
- const a=floorIn(p.x,p.y,p.z),b=floorIn(x,y,z);let anchors=[];
- if(a||b||inBldg(x,z,3.5)||inBldg(p.x,p.z,3.5)){const n0=navNear(p.x,p.z,a?a.f:0,!!a),n1=navNear(x,z,b?b.f:0,!!b),r=n0&&n1?route(n0,n1):null;if(r)anchors=r.map(k=>({x:NAVN[k].x,z:NAVN[k].z,y:NAVN[k].y,n:1}))}
- anchors.push({x,z,y,f:1});const pp=planLegs(p.x,p.z,anchors);if(!pp){cancelTap();toast('🚧 No walkable way there');return}TM.path=pp;
- if(!TM.mark){TM.mark=new T.Mesh(new T.RingGeometry(.45,.68,28),new T.MeshBasicMaterial({color:0xfff2a8,transparent:true,opacity:.9,depthWrite:false,side:T.DoubleSide}));TM.mark.rotation.x=-PI/2;sc.add(TM.mark)}
- TM.mark.visible=true;TM.mark.position.set(x,y+.08,z)}
-function sameB(x0,z0,x1,z1){for(const b of A20)if(x0>b.bx0&&x0<b.bx1&&z0>b.bz0&&z0<b.bz1&&x1>b.bx0&&x1<b.bx1&&z1>b.bz0&&z1<b.bz1)return true;return false}
-function planLegs(px,pz,anchors){const out=[];let cx=px,cz=pz,cin=!!floorIn(px,pl.position.y,pz);for(const q of anchors){const qin=!!floorIn(q.x,(q.y||0)+.3,q.z);const dd=Math.hypot(q.x-cx,q.z-cz);if(!cin&&!qin&&dd>3&&!sameB(cx,cz,q.x,q.z)){const g=gridPath(cx,cz,q.x,q.z);if(!g){if(dd>10)return null}else for(const w of g)out.push({x:w.x,z:w.z,y:0})}
-  if(!q.f||true)out.push({x:q.x,z:q.z,y:q.y||0});cx=q.x;cz=q.z;cin=qin}
- return out}
-function cancelTap(){TM.on=false;TM.path=[];TM.npc=null;if(TM.mark)TM.mark.visible=false}
-function tapMove(e,rc){if(paused||(DLG&&DLG.style.display==='block'))return false;
- if(!TAP_WALK){// a tap on a person right next to you still starts the chat; ground taps do nothing
-  const o=rc.ray.origin,d=rc.ray.direction;let best=null,bt=1e9;for(const n of NPCL){if(!n.g.visible)continue;const q=n.g.position,vx=q.x-o.x,vy=q.y+1-o.y,vz=q.z-o.z,t=vx*d.x+vy*d.y+vz*d.z;if(t<0||t>70)continue;if(Math.hypot(vx-d.x*t,vy-d.y*t,vz-d.z*t)<1.1&&t<bt){bt=t;best=n}}
-  if(best&&Math.hypot(best.g.position.x-pl.position.x,best.g.position.z-pl.position.z)<3.4){openDialog(best);return true}return false}
- if(ctrlMode()==='stick')return false;
- try{if(rc.intersectObjects(dinos,true)[0])return false}catch(_){}
+// a tap on a person right next to you starts the chat; ground taps do nothing
+function tapTalk(rc){if(paused||(DLG&&DLG.style.display==='block'))return false;
  const o=rc.ray.origin,d=rc.ray.direction;let best=null,bt=1e9;for(const n of NPCL){if(!n.g.visible)continue;const q=n.g.position,vx=q.x-o.x,vy=q.y+1-o.y,vz=q.z-o.z,t=vx*d.x+vy*d.y+vz*d.z;if(t<0||t>70)continue;if(Math.hypot(vx-d.x*t,vy-d.y*t,vz-d.z*t)<1.1&&t<bt){bt=t;best=n}}
- if(best){setDest(best.g.position.x,best.g.position.z,best.g.position.y,best);return true}
- const g=groundAt(rc);if(!g)return false;if(!inBldg(g.x,g.z,.2)&&H(g.x,g.z)<SEA-.75){toast('💧 Too deep to walk — tap on land or shallows');return true}
- setDest(g.x,g.z,g.y,null);return true}
-const _pr=new T.Vector3();
-function walkableAt(qx,qz,y){if(H(qx,qz)<SEA-.75&&!inBldg(qx,qz,.5))return false;for(const o of OB)if(Math.hypot(o.x-qx,o.z-qz)<o.r+.55)return false;_pr.set(qx,y,qz);boxCollide(_pr,.42,y);return Math.hypot(_pr.x-qx,_pr.z-qz)<.1}
-function tapSteer(ix,iz,dt){if(!TM.on)return null;
- if(Math.hypot(ix,iz)>.2||ctrlMode()==='stick'||mounted&&false){cancelTap();return null}
- const p=pl.position;if(time-TM.t0>120){cancelTap();toast('🚧 Took too long — tap again');return null}
- if(TM.npc){TM.x=TM.npc.g.position.x;TM.z=TM.npc.g.position.z}
- const wp=TM.path.length?TM.path[0]:{x:TM.x,z:TM.z},fin=!TM.path.length;let dx=wp.x-p.x,dz=wp.z-p.z;const d=Math.hypot(dx,dz);
- const stopR=fin?(TM.npc?1.9:.55):.6;
- if(d<stopR){if(!fin){TM.path.shift();return[0,0]}const n=TM.npc;cancelTap();if(n&&Math.hypot(n.g.position.x-p.x,n.g.position.z-p.z)<3.4)openDialog(n);return null}
- // doors in the way open themselves (locked / closed-for-the-night doors stop the walk)
- const needD=INSIDE||(fin?floorOf(TM.x,TM.y,TM.z):floorOf(wp.x,(wp.y||0)+.3,wp.z));if(needD&&time>TM.doorT)for(const b of A20){if(p.x<b.bx0-2||p.x>b.bx1+2||p.z<b.bz0-2||p.z>b.bz1+2)continue;for(const dr of b.doors){if(dr.open||Math.abs(p.y-dr.y)>2.2||Math.hypot(p.x-dr.cx,p.z-dr.cz)>1.9)continue;TM.doorT=time+1.4;doorUse(dr);if(!dr.open){cancelTap();return null}}}
- dx/=d;dz/=d;const a0=Math.atan2(dx,dz);let ch=null;const inb=inBldg(p.x,p.z,1.2);
- if(inb)ch=[dx,dz];else for(const da of[0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3]){const a=a0+da,tx=Math.sin(a),tz=Math.cos(a);if(walkableAt(p.x+tx*1.4,p.z+tz*1.4,p.y)){ch=[tx,tz];break}}
- const moved=Math.hypot(p.x-TM.lx,p.z-TM.lz);TM.lx=p.x;TM.lz=p.z;TM.stuck=moved<.35*dt?TM.stuck+dt:Math.max(0,TM.stuck-dt*2);
- if(!ch||TM.stuck>1.8){if(TM.rp<2){TM.rp++;TM.stuck=0;const q={x:TM.x,z:TM.z,y:TM.y,f:1};const np=planLegs(p.x,p.z,[q]);if(np){TM.path=np;return[0,0]}}cancelTap();toast('🚧 Path blocked — tap another spot');return null}
- const mg=Math.min(1,Math.max(.5,d/2.2)),c=Math.cos(yaw),s=Math.sin(yaw);
- return[(ch[0]*c-ch[1]*s)*mg,(ch[0]*s+ch[1]*c)*mg]}
-function tapMarkTick(dt){if(!TM.mark||!TM.on)return;const k=1+.18*Math.sin(time*7);TM.mark.scale.set(k,k,k);TM.mark.position.y=GY(TM.x,TM.z,TM.y+1)+.08;TM.mark.material.opacity=.55+.35*Math.sin(time*7)}
-function ctrlLabel(){return'👆 MOVE: '+({stick:'JOYSTICK ONLY',tap:'TAP TO MOVE',both:'JOYSTICK + TAP'}[ctrlMode()])}
-function applyCtrl(){const j=document.getElementById('joy');if(j)j.style.display=ctrlMode()==='tap'?'none':'';if(ctrlMode()==='stick')cancelTap()}
-function tapInit(){try{if(!TAP_WALK){applyCtrl();return}const ref=document.getElementById('cHud');if(!ref||!ref.parentNode)return;const b=document.createElement('button');b.className='b';b.id='cCtrl';b.textContent=ctrlLabel();b.onclick=()=>{const o=['both','tap','stick'];S.ctrl=o[(o.indexOf(ctrlMode())+1)%3];b.textContent=ctrlLabel();applyCtrl();save();toast(({both:'Joystick works, and you can also tap the ground to walk there',tap:'Tap the ground to walk there. Tap a person to walk up and talk.',stick:'Joystick only'})[S.ctrl])};ref.parentNode.insertBefore(b,ref.parentNode.firstChild);applyCtrl()}catch(e){}}
+ if(best&&Math.hypot(best.g.position.x-pl.position.x,best.g.position.z-pl.position.z)<3.4){openDialog(best);return true}return false}
 // ---------- initialisation ----------
 function evictFromPads(){const mv=o=>{const p=o.position;if(!inBldg(p.x,p.z,1.2))return;for(let r=2;r<30;r+=1.5)for(let a=0;a<12;a++){const x=p.x+Math.cos(a/12*6.283)*r,z=p.z+Math.sin(a/12*6.283)*r;if(!inBldg(x,z,1.5)&&H(x,z)>.5&&!OB.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+1)){p.x=x;p.z=z;p.y=H(x,z);return}}};
 try{eggs.forEach(mv)}catch(e){}dinos.forEach(mv);villagers.forEach(mv)}
@@ -1727,7 +1666,7 @@ function v20init(){if(!S.intCam)S.intCam='auto';advanceClock();for(const d of DE
  spawnNPCs();window.NPCL_=NPCL;evictFromPads();for(const n of NPCL){npcAbstract(n);n.inited=true}{const _v=NPCL.find(n=>n.def.visitor);if(_v)_v.present=visiting(_v.def)}
  try{window.__restored=restorePlayer()}catch(e){window.__restored=false}
  try{homeInit()}catch(e){console.warn('home',e)}
- lightsTick.__init=1;if(typeof document!=='undefined'&&!window.__TEST){uiInit();tapInit()}
+ lightsTick.__init=1;if(typeof document!=='undefined'&&!window.__TEST){uiInit();}
  if(window._lost)setTimeout(()=>toast('⚠️ Your save was unreadable and no backup existed — a copy was kept aside (dinoworld_v2_corrupt).'),2500);if(window._recovered)setTimeout(()=>toast('⚠️ Your save was damaged — restored from backup.'),2500);
  if(WS.awayMin>=1)setTimeout(()=>toast('🕰️ You were away ~'+Math.max(1,Math.round(WS.awayMin))+' real min — the world kept moving ('+hLabel(hour())+').'),3500)}
 
@@ -1806,7 +1745,7 @@ function progRestore(str){let o;try{o=JSON.parse(str)}catch(e){return false}cons
  for(const k of PROG)if(k in o)put(S,k,o[k]);if(o._disc)put(WS,'disc',o._disc);caveDiscovered=!!S.caveDiscovered;for(const d of dinos)d.userData._jw=null;_jT=0;try{hud()}catch(e){}return true}
 window.DW={progSnap,progRestore,T,sc,cam,ren,pl,dinos,isl,H,SEA,SP,IN,keys,toast,blip,audio,mount,dismount,save,skipTitle:_skipTitle,welcome:_welcome,
  get time(){return time},get mounted(){return mounted},get yaw(){return yaw},get paused(){return paused},set paused(v){paused=!!v},
- cancelTap(){try{TM.on=false;TM.path=[]}catch(e){}},closePanel(){try{closeP()}catch(e){}},
+ closePanel(){try{closeP()}catch(e){}},
  // Mini Games Pack (MIC-71/72/73): a spot is clear when it is dry land, off the building pads and outside every tree/rock collider.
  clear(x,z,r=1){if(!(H(x,z)>.5)||inPad(x,z,r+1))return false;for(const o of OB)if(Math.hypot(x-o.x,z-o.z)<o.r+r)return false;return true},
  obstacles:()=>OB.map(o=>({x:o.x,z:o.z,r:o.r})),set yaw(v){yaw=+v||0}};

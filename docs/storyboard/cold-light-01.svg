@@ -14,7 +14,6 @@
 <circle cx="204" cy="406" r="42" fill="#ffc98a" opacity=".35" stroke="none"/>
 <circle cx="175" cy="366" r="18" fill="#a9754f"/>
 <path d="M153 388q22-10 44 0l8 60h-60z" fill="#1d5486"/>
-<rect x="197" y="398" width="14" height="18" rx="3" fill="#ffc98a"/>
 <rect x="20" y="24" width="320" height="50" rx="16" fill="#fff"/>
 <text x="180" y="55" font-size="17" text-anchor="middle" stroke="none" fill="#24334b">What is blinking on the ice?</text>
 </svg>

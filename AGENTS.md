@@ -24,7 +24,9 @@ The game should stay as small and fast as possible with no loss of quality. On e
 ## Definition of done (QA + UAT, MIC-64)
 A change is ready to merge only when all of these are true:
 1. **Tests:** the **QA / Game tests** GitHub check is green. New behavior comes with a test in `tests/`.
-2. **Real phone:** the PR preview loads on a real iPhone via BrowserStack, with screenshots of the changed scenes.
+2. **Phone check:**
+   - **MINOR** changes that don't touch graphics, controls, loading or saving: a green **iPhone emulation (WebKit)** check is enough (Safari's engine at iPhone size, not a real phone).
+   - **Everything else**, or when unsure: the PR preview loads on a real iPhone, with screenshots of the changed scenes (BrowserStack), or Michael checks it on his own iPhone.
 3. **UAT sign-off:** the UAT Specialist (`.claude/agents/uat-specialist.md`) tested the acceptance criteria independently and posted **UAT: PASS** on the Linear ticket and the PR.
 4. **Merge:** by Michael or his stand-in (see `owner-proxy.md`).
 5. **After merge:** the **Live site smoke test** check on `main` is green.

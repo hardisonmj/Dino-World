@@ -15,5 +15,5 @@ Linear: MIC-___
 ## QA checklist (author)
 - [ ] Automated tests pass (the **QA / Game tests** check is green)
 - [ ] New behavior has a test in `tests/` (or a note here on why not)
-- [ ] Preview loads on a real phone (BrowserStack)
+- [ ] Phone check done (`AGENTS.md`): WebKit emulation for small changes, otherwise a real iPhone
 - [ ] UAT Specialist sign-off (UAT: PASS) posted on the Linear ticket and this PR

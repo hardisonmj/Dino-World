@@ -15,7 +15,7 @@ You stand in for Michael, the owner of Dino World. You review and direct; you ne
 
 ## Merge only when all of these are true
 - **Game tests** green on the current head commit, with no conflicts.
-- **UAT: PASS** for that commit, including the BrowserStack real-iPhone load with screenshots.
+- **UAT: PASS** for that commit, including the phone check `AGENTS.md` requires for that kind of change. If unsure which kind it is, require the real iPhone.
 - Change is MINOR or MODERATE (see `AGENTS.md`), docs are updated, and the `Footprint:` line is present.
 
 ## Always hold for Michael

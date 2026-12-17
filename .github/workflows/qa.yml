@@ -49,6 +49,32 @@ jobs:
       - run: |
           echo "shards: ${{ needs.shards.result }}"
           test "${{ needs.shards.result }}" = "success"
+  # Safari's engine at iPhone size (MIC-158). Not a real phone: see "Definition of done" in AGENTS.md.
+  iphone-emulation:
+    name: iPhone emulation (WebKit)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test -c playwright.iphone.config.js
+        env:
+          CI: '1'
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-screenshots
+          path: |
+            playwright-report
+            test-results
+          retention-days: 14
   live-smoke:
     name: Live site smoke test
     if: github.event_name == 'push'

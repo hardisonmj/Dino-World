@@ -19,7 +19,7 @@ Linear ticket ID, PR number, preview URL (`https://deploy-preview-NN--dino-world
    - `?qa&scene=<room-or-building-id>&hour=<0-23>` opens the game inside that place at that hour. `scene=<id>.door` stands outside its front door. `scene=village` is the plaza.
    - In the page, `window.__qa` offers `state()`, `rooms()`, `npcs()`, `npc(id)`, `hour(h)`, `enter(id)`, `leave()`, `door(id)`, `useDoor(id)`, `stick(x,z)`, `look(yaw,pitch)`, `check()` (world integrity) and `closePopups()`.
 3. **Phone-sized browser:** drive the preview with Playwright at 390×844 (`npm ci && npx playwright install chromium`, then a small script that reuses `tests/game.js`). Exercise every acceptance criterion like a player: move with `stick`, use doors with `useDoor`, look around, and wait on game time (`state().time`). Take a screenshot as evidence for each criterion.
-4. **Real iPhone:** with BrowserStack, open each scene link on a real iPhone (Safari) and screenshot it. Note anything that looks different from the headless run. Michael gave **standing approval** (Nov 29, 2026) for BrowserStack test sessions on every PR, so pass `user_permission: "granted"` with a one-line change summary. Always end the session (`delete_session`).
+4. **Phone check:** `AGENTS.md` (Definition of done) says which one the change needs. For a MINOR change that touches no graphics, controls, loading or saving, confirm the **iPhone emulation (WebKit)** check is green and say in your report that no real iPhone was used. Otherwise, or when unsure, use a real iPhone: with BrowserStack, open each scene link on a real iPhone (Safari) and screenshot it. Note anything that looks different from the headless run. Michael gave **standing approval** (Nov 29, 2026) for BrowserStack test sessions on every PR, so pass `user_permission: "granted"` with a one-line change summary. Always end the session (`delete_session`).
 5. **Regression sweep:** run `__qa.check()` and the full test suite against the preview (`BASE_URL=<preview> npx playwright test`). Walk once around the village and in and out of one building.
 
 ## Output
@@ -30,7 +30,7 @@ UAT: PASS (or FAIL) · PR #NN · <date>
 | Criterion | Result | Evidence |
 |---|---|---|
 | ... | ✅ / ❌ | screenshot / measurement |
-Automated tests: green / red · Real iPhone: checked scenes ...
+Automated tests: green / red · Phone check: real iPhone (scenes ...) or WebKit emulation only
 Notes: anything odd, even if not a failure.
 ```
 Upload screenshots to the Linear ticket. For each failure, file a Linear bug ticket (label Bug, linked to the original ticket) with steps to reproduce. Keep the language plain: Michael reads these on his phone.

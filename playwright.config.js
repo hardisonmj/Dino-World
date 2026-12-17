@@ -4,6 +4,7 @@ const { defineConfig } = require('@playwright/test');
 const BASE = process.env.BASE_URL || 'http://localhost:8765';
 module.exports = defineConfig({
   testDir: 'tests',
+  testIgnore: 'iphone.spec.js', // WebKit only, see playwright.iphone.config.js
   // CI's software GPU runs the game ~3x slower than a laptop; give each test room so timing never decides pass/fail.
   timeout: process.env.CI ? 360_000 : 150_000,
   expect: { timeout: 30_000 },

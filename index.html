@@ -282,12 +282,20 @@ async function loadCinematicDinosaurModels(){
  try{
   const mod=await import('./vendor/three/examples/jsm/loaders/GLTFLoader.js');
   const loader=new mod.GLTFLoader(),cache={};modelLoaderReady=true;
-  for(const [species,cfg] of Object.entries(MODEL_ASSETS)){
+  // Three downloads at a time. Textures and shaders go to the GPU before a dino appears, then one dino swaps in per frame (MIC-168).
+  const frame=()=>new Promise(requestAnimationFrame),todo=Object.entries(MODEL_ASSETS);
+  const warm=async root=>{const tex=new Set();root.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>Object.values(m).forEach(v=>{if(v&&v.isTexture)tex.add(v)}))});
+   for(const t of tex){ren.initTexture(t);await frame()}
+   await ren.compileAsync(root,cam,sc)};
+  const worker=async()=>{for(let e;e=todo.shift();){const[species,cfg]=e;
    try{cache[species]=await loader.loadAsync(cfg.url);}
    catch(err){modelsFailed++;console.warn('Dino model unavailable:',species,err);continue;}
-  }
-  dinos.forEach(g=>{
-   const u=g.userData,cfg=MODEL_ASSETS[u.n],asset=cache[u.n];if(!cfg||!asset)return;
+   try{await warm(cache[species].scene)}catch(err){console.warn('Dino warm-up skipped:',species,err)}
+  }};
+  await Promise.all([worker(),worker(),worker()]);
+  for(const g of dinos){
+   const u=g.userData,cfg=MODEL_ASSETS[u.n],asset=cache[u.n];if(!cfg||!asset)continue;
+   await frame();
    try{
     const model=asset.scene.clone(true);model.rotation.y=Math.PI/2;{const b0=new T.Box3().setFromObject(model),sz=b0.getSize(new T.Vector3()),m0=Math.max(sz.x,sz.y,sz.z)||1;model.scale.setScalar(cfg.len/m0*(u.baby?.52:1))}
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();}}});
@@ -299,7 +307,7 @@ async function loadCinematicDinosaurModels(){
     const idle=Object.keys(u.modelActions).find(k=>k.includes('idle'))||Object.keys(u.modelActions)[0];if(idle){u.modelActions[idle].play();u.modelAction=idle;}
     modelMixers.push(u);modelsLoaded++;
    }catch(err){modelsFailed++;console.warn('Dino model setup failed:',u.n,err);}
-  });
+  }
   console.info('Cinematic dinosaur assets loaded:',modelsLoaded,'fallbacks:',modelsFailed);window.__mdlT=time;
   const tag=$('tag');if(tag){const note=document.createElement('div');note.id='modelStatus';note.style.cssText='font-size:10px;font-weight:800;opacity:.95;margin-top:4px;letter-spacing:.04em';note.textContent=modelsLoaded+' detailed dinosaur models loaded'+(modelsFailed?' · '+modelsFailed+' setup/load issues':'');tag.appendChild(note);}
   const loadLabel=$('lm');if(loadLabel&&modelsLoaded>0)loadLabel.textContent='Dinosaur models ready · '+modelsLoaded+' detailed models';

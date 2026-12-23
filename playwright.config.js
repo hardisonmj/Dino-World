@@ -9,6 +9,8 @@ module.exports = defineConfig({
   timeout: process.env.CI ? 360_000 : 150_000,
   expect: { timeout: 30_000 },
   retries: process.env.CI ? 1 : 0,
+  // Tests are independent, so let sharding split them one by one. By file, shard 1 got the slow camera/drag/egg/home files and ran 28 min against 9-12 min for the others (MIC-160).
+  fullyParallel: true,
   workers: 1,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   outputDir: 'test-results',

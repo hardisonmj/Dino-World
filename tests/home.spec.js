@@ -136,3 +136,22 @@ test('tapping HOME ISLAND on the big map with a finger opens the travel box and 
   await waitGame(page, 0.5);
   expect((await qa(page, 'home')).onHome).toBe(true);
 });
+
+// MIC-156: the Frostfall menu button used to skip the new-player home island lock.
+test('the Frostfall button does not move a locked new player, and works once unlocked', async ({ page }) => {
+  await newGame(page);
+  await waitGame(page, 1);
+  const tap = () => page.evaluate(() => { document.getElementById('frontier').click(); document.getElementById('pa').click(); });
+  const spot = async () => { const q = await state(page); return { x: q.x, z: q.z }; };
+  const before = await spot();
+  await tap();
+  expect(await page.locator('#toast').textContent()).toMatch(/boat isn't ready yet/);
+  expect(await spot()).toEqual(before);
+  expect((await qa(page, 'home')).locked).toBe(true);
+  expect(await qa(page, 'leave')).toBe(true);
+  await waitGame(page, 1.5);
+  expect((await qa(page, 'home')).locked).toBe(false);
+  await tap();
+  await waitGame(page, 0.5);
+  expect(Math.round((await spot()).z)).toBe(82);
+});

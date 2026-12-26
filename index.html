@@ -1470,6 +1470,17 @@ function restorePlayer(){const P=WS.pl;if(!P||typeof P!=='object')return false;i
 // first time you step out of the cabin. Older saves are never locked, and Home is always on the travel map.
 const HOME_LOCK_MSG='⛵ Your boat isn\'t ready yet. Settle in first!';
 const XI=[];let _hmT=0,_hdT=0,_hbT=0;
+// MIC-155 Cold Light 1: at night, from the home dock, a blue light blinks over Frostfall (shapes made in code, no new files).
+let _dock=null,_bl=null,_blT=0;
+function blinkBuild(){const fi=isl.find(i=>i.n==='FROSTFALL ISLAND');if(!fi||_bl)return;
+ const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),gr=x.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(200,235,255,1)');gr.addColorStop(.25,'rgba(120,190,255,.6)');gr.addColorStop(1,'rgba(80,150,255,0)');x.fillStyle=gr;x.fillRect(0,0,32,32);
+ const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),fog:false,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));s.scale.set(14,14,1);
+ const core=new T.Mesh(new T.SphereGeometry(.7,8,6),new T.MeshBasicMaterial({color:0xcfeaff,fog:false}));
+ _bl=new T.Group();_bl.add(s,core);_bl.position.set(fi.x,Math.max(9,H(fi.x,fi.z-8)+5),fi.z-8);_bl.visible=false;sc.add(_bl)}
+function blinkArmed(){if(!_dock||window.__mgActive||INSIDE)return false;const h=hour();return(h>=20||h<5)&&onHome()&&Math.hypot(pl.position.x-_dock.x,pl.position.z-_dock.z)<14}
+function blinkTick(dt){if(!_bl)return;if(!blinkArmed()){_bl.visible=false;return}
+ _blT+=dt;_bl.visible=_blT%1.8<.35;
+ if(!WW.has('blinkSeen')&&Math.hypot(pl.position.x-_dock.x,pl.position.z-_dock.z)<7){WW.set('blinkSeen',1);toast('Something is blinking on Frostfall.');blip(110,90,2.6,'sine',.09,260);save()}}
 function homeLocked(){return !!(S.home&&S.home.locked)}
 function onHome(p){p=p||pl.position;return p.x<ROOMX&&Math.hypot(p.x-HOME.x,p.z-HOME.z)<HOME.r*1.05}
 function unlockHome(why){if(!homeLocked())return;S.home.locked=0;S.home.why=why||'left-cabin';_dirty=1;save();setTimeout(()=>toast('⛵ Your boat is ready at the dock!'),1200)}
@@ -1481,7 +1492,7 @@ function homeBuild(){const ux=-HOME.x,uz=-HOME.z,ul=Math.hypot(ux,uz),dx=ux/ul,d
  const br=rs+4.5,bx=HOME.x+dx*br+dz*2.2,bz=HOME.z+dz*br-dx*2.2,boat=new T.Group(),hull=new T.Mesh(new T.BoxGeometry(1.5,.55,3.6),M(0xb0643a));hull.position.y=.1;boat.add(hull);
  const rim=new T.Mesh(new T.BoxGeometry(1.6,.12,3.7),M(0xe8d6b0));rim.position.y=.42;boat.add(rim);const mast=new T.Mesh(new T.CylinderGeometry(.06,.07,2.6,6),dark);mast.position.y=1.6;boat.add(mast);
  const sail=new T.Mesh(new T.PlaneGeometry(1.3,1.7),new T.MeshStandardMaterial({color:0xf7f1e1,side:T.DoubleSide,roughness:.9}));sail.position.set(0,1.8,.25);sail.rotation.y=Math.PI/2;boat.add(sail);
- boat.position.set(bx,SEA+.05,bz);boat.rotation.y=ang;g.add(boat);sc.add(g);
+ boat.position.set(bx,SEA+.05,bz);boat.rotation.y=ang;g.add(boat);sc.add(g);_dock={x:HOME.x+dx*(rs+3.5),z:HOME.z+dz*(rs+3.5)};blinkBuild();
  const ex=HOME.x+dx*(rs+1.5),ez=HOME.z+dz*(rs+1.5);
  XI.push({id:'boat',x:ex,z:ez,y:Math.max(SEA,H(ex,ez)),r:3.6,boat,label:()=>homeLocked()?'⛵ Boat (not ready yet)':'⛵ Sail to Emerald Forest',
   fn:()=>{if(homeLocked()){toast(HOME_LOCK_MSG);return}panel('⛵','SET SAIL','Sail to Emerald Forest? Tap your home island on the big map to come back any time.','⛵ SAIL',()=>{closeP();fastTravel(isl[0])})}});
@@ -1604,7 +1615,7 @@ dinos.forEach((d,i)=>{const u=d.userData;if(u.baby||u.d.fly||d===mounted||u.fall
  // herbivores flee a nearby predator
  if(!u.d.carn&&u.st!=='sleep'){for(const o of dinos){const w=o.userData;if(!w.d.carn||w.baby||w.d.fly||w.fall>time)continue;const k=o.position.distanceTo(d.position);if(k<13&&Math.random()<.5){const fx=d.position.x-o.position.x,fz=d.position.z-o.position.z,fl=Math.hypot(fx,fz)||1,nx=d.position.x+fx/fl*9,nz=d.position.z+fz/fl*9;if(H(nx,nz)>.6){u.tgt={x:nx,z:nz};u.st='go';u.after='idle';u.t=3}break}}}})}
 // ---------- main per-frame hook ----------
-let _clkT=0;function v20(dt){if(!dt||dt>.2)return;try{streamTick(dt);insideTick(dt);doorsTick(dt);npcsTick(dt);lightsTick(dt);smokeTick(dt);eventsTick(dt);_socT-=dt;if(_socT<=0){_socT=1.2;socialTick()}dinoTick(dt);ambientTick(dt);nestTick(dt);homeTick(dt)}catch(e){if(!v20.err){v20.err=1;console.warn('v20',e)}}
+let _clkT=0;function v20(dt){if(!dt||dt>.2)return;try{streamTick(dt);insideTick(dt);doorsTick(dt);npcsTick(dt);lightsTick(dt);smokeTick(dt);eventsTick(dt);_socT-=dt;if(_socT<=0){_socT=1.2;socialTick()}dinoTick(dt);ambientTick(dt);nestTick(dt);homeTick(dt);blinkTick(dt)}catch(e){if(!v20.err){v20.err=1;console.warn('v20',e)}}
 try{ambSmooth(dt);lightsSmooth(dt);followCam(dt)}catch(e){}
 v20cam(dt);_uiT-=dt;if(_uiT<=0){_uiT=.15;uiTick()}_saveT-=dt;if(_saveT<=0){_saveT=20;persist20()}}
 function uiTick(){const b=$('int20'),it=DLG&&DLG.style.display==='block'?null:findInteract();if(DLG&&DLG.style.display==='block'){const id=DLG.dataset.n,n=NPCL.find(x=>x.def.id===id);if(!n||Math.hypot(n.g.position.x-pl.position.x,n.g.position.z-pl.position.z)>6)closeDlg()}
@@ -1660,7 +1671,7 @@ if(/[?&]qa\b/.test(location.search)){
   buildings:()=>A20.filter(b=>!b.isShell).map(b=>b.id),
   npc:id=>{const n=NPCL.find(x=>x.def.id===id);if(!n)return null;const q=n.g.position;return{id,act:n.act,x:+q.x.toFixed(2),z:+q.z.toFixed(2),inRoom:q.x>ROOMX,visible:n.g.visible,node:n.node}},
   npcs:()=>NPCL.map(n=>n.def.id),
-  hour:setHour,enter,leave,door,check,
+  hour:setHour,enter,leave,door,check,blink:()=>({armed:blinkArmed(),lit:!!(_bl&&_bl.visible),seen:WW.has('blinkSeen'),dock:_dock,light:_bl?{x:_bl.position.x,y:_bl.position.y,z:_bl.position.z}:null}),
   useDoor:id=>{const b=(INSIDE&&INT&&INT.id===id&&INT.remote)?INT:(A20.find(x=>x.id===id+'.ext')||A20.find(x=>x.id===id));const d=b&&(b.doors.find(x=>x.front)||b.doors[0]);if(!d)return false;_portT=0;doorUse(d);return true},
   tp:(x,z)=>{if(x&&typeof x==='object'){z=x.z;x=x.x}pl.position.set(x,H(x,z)+.1,z)},
   look:(y,p)=>{yaw=y;if(p!==undefined)pitch=p},

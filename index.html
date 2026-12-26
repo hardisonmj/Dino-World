@@ -1476,7 +1476,7 @@ function blinkBuild(){const fi=isl.find(i=>i.n==='FROSTFALL ISLAND');if(!fi||_bl
  const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),gr=x.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(200,235,255,1)');gr.addColorStop(.25,'rgba(120,190,255,.6)');gr.addColorStop(1,'rgba(80,150,255,0)');x.fillStyle=gr;x.fillRect(0,0,32,32);
  const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),fog:false,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));s.scale.set(14,14,1);
  const core=new T.Mesh(new T.SphereGeometry(.7,8,6),new T.MeshBasicMaterial({color:0xcfeaff,fog:false}));
- _bl=new T.Group();_bl.add(s,core);_bl.position.set(fi.x,Math.max(18,H(fi.x,fi.z-8)+10),fi.z-8);_bl.visible=false;sc.add(_bl)}
+ _bl=new T.Group();_bl.add(s,core);_bl.position.set(fi.x,Math.max(9,H(fi.x,fi.z-8)+5),fi.z-8);_bl.visible=false;sc.add(_bl)}
 function blinkArmed(){if(!_dock||window.__mgActive||INSIDE)return false;const h=hour();return(h>=20||h<5)&&onHome()&&Math.hypot(pl.position.x-_dock.x,pl.position.z-_dock.z)<14}
 function blinkTick(dt){if(!_bl)return;if(!blinkArmed()){_bl.visible=false;return}
  _blT+=dt;_bl.visible=_blT%1.8<.35;

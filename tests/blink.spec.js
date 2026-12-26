@@ -18,10 +18,10 @@ test('at night on the dock the light blinks, the line shows once, and it comes b
   expect(b.light).not.toBeNull();
   expect(b.light.z).toBeGreaterThan(70); // over Frostfall
   expect((await qa(page, 'blink')).armed).toBe(true);
-  // it blinks: lit at some moments, dark at others
-  const seen = new Set();
-  for (let i = 0; i < 40; i++) { seen.add((await qa(page, 'blink')).lit); await page.waitForTimeout(100); }
-  expect(seen.has(true) && seen.has(false)).toBe(true);
+  // it blinks: wait (every frame, so slow CI can't miss it) for a lit moment and then a dark one
+  await page.waitForFunction(() => __qa.blink().lit, null, { polling: 'raf', timeout: 120_000 });
+  await page.waitForFunction(() => !__qa.blink().lit, null, { polling: 'raf', timeout: 120_000 });
+  await page.waitForFunction(() => __qa.blink().lit, null, { polling: 'raf', timeout: 120_000 });
   expect((await qa(page, 'blink')).seen).toBe(true);
   const line = () => page.evaluate(() => window.__toasts.filter(x => x === 'Something is blinking on Frostfall.').length);
   expect(await line()).toBe(1);
